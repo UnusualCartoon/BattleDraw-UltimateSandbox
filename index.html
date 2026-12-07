@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<script>try{if(window.self!==window.top)document.documentElement.classList.add("in-iframe");}catch(_){document.documentElement.classList.add("in-iframe");}</script>
+<title>Battle Draw: Ultimate Sandbox</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+body{font-family:'Inter',sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;background:#f1f5f9;color:#0f172a}
+.lcv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#bgCanvas{z-index:1;pointer-events:none}#liqCanvas{z-index:2;pointer-events:none}#gameCanvas{z-index:3;pointer-events:none}#uiCanvas{z-index:4;touch-action:none;cursor:none}
+.nosb::-webkit-scrollbar{display:none}.nosb{-ms-overflow-style:none;scrollbar-width:none}
+.ucard{transition:transform .1s,box-shadow .1s,border-color .1s}.ucard:hover{transform:translateY(-2px);box-shadow:0 6px 12px -4px rgba(15,23,42,.15)}
+.usel{border-color:#0f172a!important;background:#f8fafc!important;box-shadow:0 0 0 2.5px #0f172a!important;transform:translateY(-2px)}
+html,body{margin:0;padding:0;width:100%;height:100dvh;max-height:100dvh;overscroll-behavior:none}
+#appShell{height:var(--vvh,100dvh);max-height:var(--vvh,100dvh)}
+html.in-iframe,html.in-iframe body{height:89vh!important;max-height:89vh!important}
+html.in-iframe #appShell{height:min(var(--vvh,89vh),89vh)!important;max-height:89vh!important}
+html.in-iframe #drawerBody{max-height:30vh}
+@media (min-width:1024px){html.in-iframe #drawerBody{max-height:none}}
+aside{padding-bottom:env(safe-area-inset-bottom,0px)}
+</style>
+</head>
+<body class="w-screen bg-slate-100 overflow-hidden">
+<div id="appShell" class="w-full flex flex-col bg-slate-100 overflow-hidden">
+<!-- Header -->
+<header class="bg-white/95 backdrop-blur border-b border-slate-200 px-2.5 py-1.5 flex items-center justify-between gap-2 z-30 shrink-0 shadow-sm flex-wrap">
+  <div class="flex items-center gap-2 flex-1 min-w-[160px] max-w-sm">
+    <span class="w-7 h-7 rounded-xl bg-slate-900 text-white flex items-center justify-center text-sm shrink-0">⚔️</span>
+    <span class="font-black text-sm tracking-tight hidden sm:inline">Battle Draw</span>
+    <div id="tCounts" class="text-xs font-extrabold flex items-center gap-1 bg-slate-100 px-2 py-0.5 rounded-lg border border-slate-200"></div>
+    <div id="balBar" class="flex-1 h-2.5 bg-slate-200 rounded-full overflow-hidden flex border border-slate-300"></div>
+  </div>
+  <div class="flex items-center gap-1.5 flex-wrap relative">
+    <button id="detBtn" class="hidden bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-extrabold text-xs px-3 py-1.5 rounded-full shadow animate-pulse">💥 C4 (<span id="detCnt">0</span>)</button>
+    <button id="startBtn" class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-extrabold text-xs px-3.5 py-1.5 rounded-full shadow-sm">▶ Start</button>
+    <button id="resetBtn" class="bg-slate-100 hover:bg-slate-200 active:scale-95 border border-slate-300 font-bold text-xs px-2.5 py-1.5 rounded-full">↺ Reset</button>
+    <button id="wipeBtn" class="bg-rose-50 hover:bg-rose-100 active:scale-95 text-rose-700 border border-rose-200 font-bold text-xs px-2.5 py-1.5 rounded-full">🗑️ Wipe</button>
+    <button id="statsBtn" class="bg-indigo-50 hover:bg-indigo-100 active:scale-95 text-indigo-700 border border-indigo-200 font-bold text-xs px-2.5 py-1.5 rounded-full">📊 Stats</button>
+    <select id="biomeSel" class="bg-slate-100 border border-slate-300 text-xs font-bold rounded-full px-2.5 py-1.5 outline-none cursor-pointer">
+      <option value="plains" selected>🌿 Plains</option><option value="forest">🌲 Forest</option><option value="winter">❄️ Winter</option>
+      <option value="desert">🏜️ Desert</option><option value="warzone">💥 Warzone</option><option value="blank">📐 Blank</option>
+    </select>
+    <button id="gearBtn" class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-2.5 py-1.5 rounded-full">⚙️ Setup</button>
+    <div id="gearPop" class="hidden absolute right-0 top-10 w-72 bg-white rounded-2xl p-3 z-50 shadow-2xl border border-slate-200 space-y-2.5 text-xs">
+      <div class="flex justify-between items-center border-b pb-1"><span class="font-extrabold">⚙️ Sandbox Settings</span><button id="gearClose" class="text-slate-400 font-bold px-1">✕</button></div>
+      <div><div class="font-bold text-slate-500 mb-1">Active Teams</div><div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
+        <button data-tc="2" class="tc-b py-1 rounded-lg font-extrabold bg-white shadow-sm">2 Teams</button>
+        <button data-tc="3" class="tc-b py-1 rounded-lg font-bold text-slate-600">3 Teams</button>
+        <button data-tc="4" class="tc-b py-1 rounded-lg font-bold text-slate-600">4 Teams</button>
+      </div></div>
+      <div><div class="font-bold text-slate-500 mb-1">Speed</div><div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl">
+        <button data-sp="0.5" class="sp-b py-1 rounded-lg font-bold text-slate-600">0.5x</button><button data-sp="1" class="sp-b py-1 rounded-lg font-extrabold bg-white shadow-sm">1x</button>
+        <button data-sp="2" class="sp-b py-1 rounded-lg font-bold text-slate-600">2x</button><button data-sp="4" class="sp-b py-1 rounded-lg font-bold text-slate-600">4x</button>
+      </div></div>
+      <div class="flex gap-1.5">
+        <button id="lineBtn" class="flex-1 py-1.5 rounded-xl border border-slate-300 font-bold bg-slate-50">🚧 Borders: ON</button>
+        <button id="sfxBtn" class="flex-1 py-1.5 rounded-xl border border-slate-300 font-bold bg-slate-50">🔊 SFX: ON</button>
+      </div>
+      <div><div class="font-bold text-slate-500 mb-1">Quick Presets</div><div class="grid grid-cols-1 gap-1">
+        <button data-pr="siege" class="pr-b py-1.5 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-left">🏰 Castle Siege (Towers & Moat)</button>
+        <button data-pr="lava" class="pr-b py-1.5 px-2.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-900 border border-orange-200 font-bold text-left">🌋 Lava Islands (Avengers vs Bosses)</button>
+        <button data-pr="mcraid" class="pr-b py-1.5 px-2.5 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-cyan-900 border border-cyan-200 font-bold text-left">⛏️ Minecraft Raid (Steve vs Warden)</button>
+      </div></div>
+    </div>
+  </div>
+</header>
+<!-- Workspace -->
+<div class="flex-1 flex flex-col lg:flex-row-reverse overflow-hidden min-h-0">
+  <main id="stage" class="flex-1 relative bg-slate-200 overflow-hidden min-h-[190px]">
+    <canvas id="bgCanvas" class="lcv"></canvas><canvas id="liqCanvas" class="lcv"></canvas><canvas id="gameCanvas" class="lcv"></canvas><canvas id="uiCanvas" class="lcv"></canvas>
+    <div id="hudTag" class="pointer-events-none absolute top-2 left-2 z-10 bg-white/90 backdrop-blur border border-slate-300 px-3 py-1 rounded-full text-xs font-bold shadow-sm max-w-[92%] truncate">⚔️ Knight — Heavy armor, shield & cleave sword</div>
+    <div id="inspCard" class="hidden absolute top-2 right-2 w-52 bg-white/95 backdrop-blur rounded-2xl shadow-xl border border-slate-300 p-2.5 text-xs z-20">
+      <div class="flex justify-between items-center font-extrabold"><span id="inName">Knight</span><button id="inClose" class="text-slate-400 px-1">✕</button></div>
+      <div id="inSub" class="text-[11px] font-bold text-slate-500">RED • 235/235 HP</div>
+      <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden my-1"><div id="inBar" class="h-full bg-emerald-500" style="width:100%"></div></div>
+      <div class="flex justify-between text-[11px] font-bold"><span>KOs: <b id="inKo">0</b></span><span>Dmg: <b id="inDmg">0</b></span></div>
+    </div>
+    <div id="winBanner" class="hidden absolute top-11 left-1/2 -translate-x-1/2 bg-white/95 px-5 py-2 rounded-full shadow-2xl border-2 border-slate-900 flex items-center gap-2.5 z-20">
+      <span>🏆</span><span id="winTxt" class="font-black text-sm">RED WINS!</span><button id="winClose" class="text-xs bg-slate-200 px-2 py-0.5 rounded-full font-bold">✕</button>
+    </div>
+  </main>
+  <aside class="bg-white border-t lg:border-t-0 lg:border-r border-slate-200 lg:w-[390px] shrink-0 flex flex-col z-20 shadow-lg lg:shadow-none">
+    <div class="px-2.5 py-1.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-1.5 flex-wrap">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <div id="teamBtns" class="flex gap-1"></div>
+        <div class="flex bg-slate-200 p-0.5 rounded-xl text-[11px] font-bold">
+          <button data-m="paint" class="m-btn px-2 py-1 rounded-lg bg-white text-slate-900 shadow-sm">🖌️ Paint</button>
+          <button data-m="stamp" class="m-btn px-2 py-1 rounded-lg text-slate-600">📍 1x</button>
+          <button data-m="erase" class="m-btn px-2 py-1 rounded-lg text-slate-600">🧽 Erase</button>
+          <button data-m="inspect" class="m-btn px-2 py-1 rounded-lg text-slate-600">🔍</button>
+        </div>
+        <div id="erBar" class="hidden items-center bg-rose-100 border border-rose-300 p-0.5 rounded-xl text-[10px] font-extrabold text-rose-900">
+          <button data-ef="all" class="ef-b px-2 py-0.5 rounded-lg bg-rose-600 text-white shadow-sm">All</button>
+          <button data-ef="troops" class="ef-b px-2 py-0.5 rounded-lg text-rose-800">Troops Only</button>
+          <button data-ef="notroops" class="ef-b px-2 py-0.5 rounded-lg text-rose-800">Ignore Troops</button>
+        </div>
+        <label class="flex items-center gap-1 text-[11px] font-bold text-slate-600 bg-white border border-slate-200 px-2 py-0.5 rounded-xl">
+          <span>Size</span><input id="szRng" type="range" min="1" max="5" value="2" class="w-12 accent-slate-900"><span id="szVal" class="font-extrabold text-slate-900">2</span>
+        </label>
+      </div>
+      <button id="foldBtn" class="lg:hidden bg-slate-900 text-white text-xs font-bold px-2.5 py-1 rounded-full">▾ Hide</button>
+    </div>
+    <div id="drawerBody" class="p-2 space-y-1.5 max-h-[36dvh] lg:max-h-none lg:flex-1 flex flex-col overflow-hidden">
+      <div id="steveBar" class="hidden bg-cyan-50 border border-cyan-300 rounded-xl px-2 py-1 flex items-center justify-between gap-1 flex-wrap text-xs shrink-0">
+        <span class="font-extrabold text-cyan-950">⛏️ Steve:</span>
+        <div class="flex items-center gap-1 flex-wrap">
+          <select id="stGear" class="bg-white border border-cyan-300 rounded-lg px-1.5 py-0.5 font-bold outline-none">
+            <option value="iron">⛓️ Iron</option><option value="diamond" selected>💎 Diamond</option><option value="netherite">🔥 Netherite</option>
+          </select>
+          <select id="stWep" class="bg-white border border-cyan-300 rounded-lg px-1.5 py-0.5 font-bold outline-none">
+            <option value="totem" selected>🌟 All + Totem</option><option value="all">🔄 All Weapons</option>
+            <option value="sword">🗡️ Sword</option><option value="axe">🪓 Axe</option><option value="mace">🔨 Mace</option>
+            <option value="trident">🔱 Trident</option><option value="bow">🏹 Bow</option><option value="crossbow">🎆 Crossbow</option><option value="spear">🦯 Spear</option>
+          </select>
+        </div>
+      </div>
+      <input id="searchInp" type="text" placeholder="🔍 Search 66 troops, MG Nest, Warden, Lava..." class="w-full bg-slate-100 focus:bg-white border border-slate-200 rounded-xl px-2.5 py-1 text-xs font-semibold outline-none shrink-0">
+      <div id="catTabs" class="flex gap-1 overflow-x-auto nosb shrink-0 pb-0.5">
+        <button data-c="all" class="c-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-900 text-white">All</button>
+        <button data-c="medieval" class="c-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">🛡️ Medieval</button>
+        <button data-c="modern" class="c-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">🪖 Modern</button>
+        <button data-c="fantasy" class="c-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">🧙 Fantasy</button>
+        <button data-c="animals" class="c-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">🦖 Animals</button>
+        <button data-c="special" class="c-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900">⚡ Special</button>
+        <button data-c="terrain" class="c-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-900">🌲 Terrain</button>
+        <button data-c="structures" class="c-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-900">🏰 Bases & Traps</button>
+      </div>
+      <div id="cardGrid" class="flex-1 overflow-y-auto grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-4 gap-1.5 content-start pr-0.5 pb-1"></div>
+    </div>
+  </aside>
+</div>
+<!-- Stats & Codex Modal -->
+<div id="statsModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+  <div class="bg-white w-full max-w-3xl max-h-[85dvh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+    <div class="px-4 py-3 bg-slate-50 border-b flex justify-between items-center"><h2 class="font-black text-sm">📊 Battle Analytics & Unit Codex</h2><button id="statsClose" class="bg-slate-200 font-extrabold text-xs px-3 py-1 rounded-full">✕ Close</button></div>
+    <div class="p-4 overflow-y-auto space-y-3 text-xs">
+      <div id="statTeams" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-2.5 flex items-center gap-3">
+        <canvas id="mvpCv" width="48" height="48" class="w-12 h-12 rounded-xl bg-white border border-amber-200 shrink-0"></canvas>
+        <div id="mvpTxt" class="font-bold text-slate-800">Start a battle to crown a live MVP!</div>
+      </div>
+      <div class="flex items-center justify-between gap-2"><span class="font-extrabold text-slate-500 uppercase text-[11px]">📖 Unit Codex</span><input id="codexSearch" type="text" placeholder="Filter..." class="bg-slate-100 border rounded-xl px-2.5 py-1 text-xs font-semibold outline-none"></div>
+      <div id="codexList" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+    </div>
+  </div>
+</div>
+</div>
+<script src="data.js?v=1.0.0"></script>
+<script src="sfx.js?v=1.0.0"></script>
+<script src="assets.js?v=1.0.0"></script>
+<script src="engine.js?v=1.0.0"></script>
+<script src="ui.js?v=1.0.0"></script>
+</body>
+</html>
