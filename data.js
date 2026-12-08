@@ -77,6 +77,7 @@ const ITEMS=[
   {id:'castleTower',n:'Castle Tower',cat:'structures',env:'prop',r:33,hp:950,bm:1,ts:1,d:'1.5x Fortress Tower — sockets Castle Walls + buff aura'},
   {id:'milBase',n:'Military Base',cat:'structures',env:'prop',r:25,hp:2050,bm:1,ts:1,d:'Radar bunker spawning allied Soldiers'},
   {id:'runway',n:'Runway',cat:'structures',env:'prop',r:44,hp:1700,ts:1,d:'Airstrip scrambling Fighter Jets'},
+  {id:'aa',n:'AA Missiles',cat:'structures',env:'prop',r:20,hp:760,bm:1,ts:1,d:'Homing anti-aircraft missile launcher (air only)'},
   {id:'helipad',n:'Helipad',cat:'structures',env:'prop',r:32,hp:900,ts:1,d:'Landing pad — repairs allied helicopters'},
   {id:'c4',n:'Remote C4',cat:'structures',env:'prop',r:13,hp:80,d:'Twin C4 bricks — detonate anytime via 💥 C4 button'},
   {id:'mine',n:'Landmine',cat:'structures',env:'prop',r:7,hp:40,d:'Steel proximity pressure-plate blast trap'},

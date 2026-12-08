@@ -157,6 +157,7 @@ function rawStamp(id,tk='red',gear='diamond',wep='sword',tot=false,dis=false){
     else if(id==='cwall'||id==='wall'){bx(-23,-11,46,22,4,id==='cwall'?'#94a3b8':'#78716c');if(id==='cwall')for(const x of[-15,0,15])bx(x-4.5,-16,9,7,1.5,'#cbd5e1');}
     else if(id==='milBase'){bx(-23,-15,46,30,6,'#3f6212');bx(-14,-9,28,18,3,'#4d7c0f');cir(9,-4,6,'#cbd5e1');g.strokeStyle=tm.c;g.strokeRect(-12,-6,12,12);}
     else if(id==='runway'){bx(-44,-18,88,36,5,'#1e293b');g.fillStyle='#e2e8f0';for(let y=-12;y<=12;y+=6){g.fillRect(-39,y-1.5,7,3);g.fillRect(32,y-1.5,7,3);}g.fillStyle=tm.c;g.fillRect(-27,-16,3,32);g.strokeStyle='#facc15';g.lineWidth=2.4;g.setLineDash([8,6]);g.beginPath();g.moveTo(-22,0);g.lineTo(28,0);g.stroke();g.setLineDash([]);}
+    else if(id==='aa'){g.scale(2.3,2.3);bx(-14,-8,28,22,5,'#4d5d2c');g.fillStyle=tm.c;g.fillRect(-14,9,28,3);ln(-8,4,8,-10,5,'#475569');ln(-3,7,13,-7,5,'#475569');cir(9,-11,2.6,'#dc2626');cir(14,-8,2.6,'#dc2626');el(-9,-9,5.5,3,'#cbd5e1');ln(-9,-6,-9,-2,1.6,'#94a3b8');}
     else if(id==='helipad'){cir(0,0,37,'#334155');g.strokeStyle='#facc15';g.lineWidth=3;g.beginPath();g.arc(0,0,29,0,6.283);g.stroke();g.fillStyle='#f8fafc';g.fillRect(-12,-15,6,30);g.fillRect(6,-15,6,30);g.fillRect(-12,-3,24,6);g.fillStyle=tm.c;for(const[x,y]of[[-31,-31],[31,-31],[-31,31],[31,31]]){g.beginPath();g.arc(x*.8,y*.8,3.4,0,6.283);g.fill();}}
     g.restore();return STAMPS[key]=cv;
   }
@@ -214,7 +215,7 @@ function rawStamp(id,tk='red',gear='diamond',wep='sword',tot=false,dis=false){
   if(id==='ironMan'){g.fillStyle='#e0f2fe';g.beginPath();g.arc(0,-.4,2.2,0,6.28);g.fill();g.fillStyle='#38bdf8';g.beginPath();g.arc(0,-.4,1.3,0,6.28);g.fill();cir(-7.4,1.2,2.4,'#facc15');cir(7.4,1.2,2.4,'#facc15');}
   if(id==='skeleton'){g.strokeStyle='#475569';g.lineWidth=1;for(const y of[-1.6,.6,2.8]){g.beginPath();g.moveTo(-4,y);g.lineTo(4,y);g.stroke();}g.lineWidth=2;}
   if(id==='zombie'){ln(-5,-1,-11,-4,2.4,'#86efac');ln(5,-1,11,-4,2.4,'#86efac');}
-  const wp=it.wp,gun=['rifle','sniper','lmg','gl','rpg','pistol','bow','xbow'].includes(wp);g.save();g.translate(6.5,1);if(!gun)g.rotate(-.18);
+  const wp=it.wp,gun=['rifle','sniper','lmg','gl','rpg','pistol','bow','xbow'].includes(wp);g.save();g.translate(6.5,1);if(wp==='rpg')g.scale(.78,.78);if(!gun)g.rotate(-.18);
   if(wp==='sword'){ln(0,5,0,2.5,2.2,'#78350f');ln(-3.6,2,3.6,2,1.8,'#facc15');pl([[-1.7,1.6],[1.7,1.6],[1.3,-13],[0,-16],[-1.3,-13]],'#e2e8f0');ln(0,.5,0,-12,.5,'#94a3b8');}
   else if(wp==='dagger'){ln(0,3.5,0,1.8,2,'#44403c');ln(-2.4,1.4,2.4,1.4,1.4,'#94a3b8');pl([[-1.2,1],[1.2,1],[0,-9]],'#e2e8f0');}
   else if(wp==='lance'||wp==='fork'||wp==='staff'){ln(-1.5,8,2.5,-14,1.7,'#92400e');

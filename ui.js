@@ -140,6 +140,13 @@ document.querySelectorAll('.pr-b').forEach(b=>b.onclick=()=>{loadPreset(b.datase
     document.documentElement.style.setProperty('--vvh', `${Math.max(260, Math.floor(maxH))}px`);
   }
 
+  const grPop=document.getElementById('graphPop'),grCv=document.getElementById('graphCv'),grSt=document.getElementById('graphStats');
+  function drawGraph(){const g=grCv.getContext('2d'),W=grCv.width,H=grCv.height,h=S.hist||[];g.clearRect(0,0,W,H);g.fillStyle='#f8fafc';g.fillRect(0,0,W,H);let mx=1;for(const r of h)for(let i=0;i<S.tc;i++)mx=Math.max(mx,r[T_ORD[i]]||0);
+    g.font='10px Inter';for(let k=0;k<=4;k++){const y=10+(H-30)*k/4;g.strokeStyle='#e2e8f0';g.lineWidth=1;g.beginPath();g.moveTo(34,y);g.lineTo(W-6,y);g.stroke();g.fillStyle='#64748b';g.fillText(Math.round(mx*(1-k/4)),2,y+3);}
+    if(h.length>1)for(let i=0;i<S.tc;i++){const tk=T_ORD[i];g.strokeStyle=TEAMS[tk].c;g.lineWidth=2.4;g.lineJoin='round';g.beginPath();h.forEach((r,j)=>{const x=34+(W-40)*j/(h.length-1),y=10+(H-30)*(1-(r[tk]||0)/mx);j?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();}
+    g.fillStyle='#64748b';g.fillText('Total team HP over time ('+h.length+'s)',34,H-4);
+    grSt.innerHTML=T_ORD.slice(0,S.tc).map(tk=>{const al=S.units.filter(u=>!u.dead&&u.team===tk&&!u.parent).length;return `<div class="flex justify-between"><b style="color:${TEAMS[tk].c}">${TEAMS[tk].n}</b><span>${al} alive · ${Math.round(S.stats.dmg[tk]||0)} dmg · ${S.stats.ko[tk]||0} KOs</span></div>`;}).join('');}
+  document.getElementById('graphBtn').onclick=()=>{grPop.classList.toggle('hidden');if(!grPop.classList.contains('hidden'))drawGraph();};document.getElementById('graphX').onclick=()=>grPop.classList.add('hidden');
   function resize() {
     syncViewportHeight();
     const rc = stage.getBoundingClientRect();
@@ -198,6 +205,7 @@ document.querySelectorAll('.pr-b').forEach(b=>b.onclick=()=>{loadPreset(b.datase
     if (hudT > .12) {
       hudT = 0;
       updateHUD();
+      if (!grPop.classList.contains('hidden')) drawGraph();
     }
     requestAnimationFrame(loop);
   }
