@@ -3,7 +3,7 @@
   const BD = window.BattleDraw;
   const { T_ORD, LC, LKS } = BD.CONST;
   const { TEAMS, ITEMS, BY, state: S } = BD;
-  const { masks, tmpCv, bakePatterns, getStamp } = BD.assets;
+  const { masks, tmpCv, bakePatterns, getStamp, dst } = BD.assets;
   const {
     getER, getLR, wallPts, paintLiq, clearLiq, bakeLiq, syncGrid,
     stepFX, step, spawnEnv, breakProp, drawBg, drawGame,
@@ -75,7 +75,7 @@ function renderCards(){
     if(S.cat!=='all'&&it.cat!==S.cat)continue;if(q&&!(`${it.n} ${it.d} ${it.cat}`).toLowerCase().includes(q))continue;
     const b=document.createElement('button');b.className=`ucard bg-white border border-slate-200 rounded-2xl p-1.5 flex flex-col items-center text-center ${S.sel===it.id?'usel':''}`;
     const cv=document.createElement('canvas');cv.width=cv.height=48;cv.className='w-11 h-11';
-    try{cv.getContext('2d').drawImage(getStamp(it.id,S.team,S.stGear,S.stWep==='totem'||S.stWep==='all'?'sword':S.stWep,S.stWep==='totem'),0,0,48,48);}catch(_){}
+    try{dst(cv.getContext('2d'),getStamp(it.id,S.team,S.stGear,S.stWep==='totem'||S.stWep==='all'?'sword':S.stWep,S.stWep==='totem'),0,0,48,48);}catch(_){}
     const sp=document.createElement('span');sp.className='text-[11px] font-extrabold text-slate-800 truncate w-full mt-0.5';sp.textContent=it.n;
     b.append(cv,sp);b.onclick=()=>{S.sel=it.id;if(S.tool==='erase'||S.tool==='inspect')setTool('paint');document.getElementById('hudTag').textContent=`⚔️ ${it.n} — ${it.d}`;document.getElementById('steveBar').classList.toggle('hidden',it.id!=='steve');renderCards();};
     g.appendChild(b);
@@ -95,14 +95,14 @@ function openStats(){
   for(let i=0;i<S.tc;i++){const tk=T_ORD[i],tm=TEAMS[tk],al=S.units.filter(u=>!u.dead&&u.team===tk),hp=Math.round(al.reduce((s,u)=>s+u.hp,0));sb.innerHTML+=`<div class="p-2.5 rounded-2xl border bg-slate-50"><div class="font-black ${tm.t}">${tm.n} Army</div><div class="mt-1 font-semibold text-slate-600">Alive: <b>${al.length}</b> (${hp} HP)<br>KOs: <b>${S.stats.ko[tk]||0}</b> • Dmg: <b>${Math.round(S.stats.dmg[tk]||0)}</b></div></div>`;}
   let mvp=null;for(const u of S.units)if(!u.dead&&(!mvp||u.dmg+u.ko*90>mvp.dmg+mvp.ko*90))mvp=u;
   const mg=document.getElementById('mvpCv').getContext('2d');mg.clearRect(0,0,48,48);
-  if(mvp){mg.drawImage(getStamp(mvp.id,mvp.team,mvp.gear||'diamond','sword',mvp.hasTotem),0,0,48,48);document.getElementById('mvpTxt').innerHTML=`<b>MVP:</b> ${TEAMS[mvp.team].n} ${BY[mvp.id].n} — <b>${mvp.ko} KOs</b> & <b>${Math.round(mvp.dmg)} dmg</b>`;}
+  if(mvp){dst(mg,getStamp(mvp.id,mvp.team,mvp.gear||'diamond','sword',mvp.hasTotem),0,0,48,48);document.getElementById('mvpTxt').innerHTML=`<b>MVP:</b> ${TEAMS[mvp.team].n} ${BY[mvp.id].n} — <b>${mvp.ko} KOs</b> & <b>${Math.round(mvp.dmg)} dmg</b>`;}
   renderCodex('');
 }
 function renderCodex(q){
   const cl=document.getElementById('codexList');cl.innerHTML='';const fq=q.toLowerCase();
   for(const it of ITEMS)if(!fq||(`${it.n} ${it.d}`).toLowerCase().includes(fq)){
     const r=document.createElement('div');r.className='flex items-center justify-between gap-2 p-2 rounded-2xl border bg-slate-50';
-    const cv=document.createElement('canvas');cv.width=cv.height=40;cv.className='w-10 h-10 bg-white rounded-xl border shrink-0';cv.getContext('2d').drawImage(getStamp(it.id,S.team,'diamond','sword',it.id==='steve'),0,0,40,40);
+    const cv=document.createElement('canvas');cv.width=cv.height=40;cv.className='w-10 h-10 bg-white rounded-xl border shrink-0';dst(cv.getContext('2d'),getStamp(it.id,S.team,'diamond','sword',it.id==='steve'),0,0,40,40);
     const inf=document.createElement('div');inf.className='flex-1 min-w-0';inf.innerHTML=`<div class="font-extrabold truncate">${it.n} <span class="text-[10px] text-slate-500">${it.hp?`HP ${it.hp}`:'ZONE'}</span></div><div class="text-[11px] text-slate-500 truncate">${it.d}</div>`;
     const eq=document.createElement('button');eq.className='bg-slate-900 text-white text-[11px] font-bold px-2.5 py-1 rounded-xl';eq.textContent='Select';
     eq.onclick=()=>{S.sel=it.id;document.getElementById('statsModal').classList.add('hidden');document.getElementById('steveBar').classList.toggle('hidden',it.id!=='steve');renderCards();};
@@ -173,7 +173,7 @@ document.querySelectorAll('.pr-b').forEach(b=>b.onclick=()=>{loadPreset(b.datase
       const g = masks[k].getContext('2d');
       if (had && bak[k].width > 0) {
         g.setTransform(1, 0, 0, 1, 0, 0);
-        g.drawImage(bak[k], 0, 0, bak[k].width, bak[k].height, 0, 0, masks[k].width, masks[k].height);
+        g.drawImage(bak[k], 0, 0);
       }
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
     });
@@ -213,7 +213,7 @@ document.querySelectorAll('.pr-b').forEach(b=>b.onclick=()=>{loadPreset(b.datase
     resize();
     renderTeamBtns();
     renderCards();
-    loadPreset('siege');
+    loadPreset('blank');
     requestAnimationFrame(loop);
   }
 
