@@ -43,7 +43,6 @@ aside{padding-bottom:env(safe-area-inset-bottom,0px)}
       <option value="plains" selected>🌿 Plains</option><option value="forest">🌲 Forest</option><option value="winter">❄️ Winter</option>
       <option value="desert">🏜️ Desert</option><option value="warzone">💥 Warzone</option><option value="blank">📐 Blank</option>
     </select>
-    <button id="graphBtn" class="bg-slate-100 hover:bg-slate-200 active:scale-95 border border-slate-300 font-bold text-xs px-2.5 py-1.5 rounded-full">📈</button>
     <button id="gearBtn" class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-2.5 py-1.5 rounded-full">⚙️ Setup</button>
     <div id="gearPop" class="hidden absolute right-0 top-10 w-72 bg-white rounded-2xl p-3 z-50 shadow-2xl border border-slate-200 space-y-2.5 text-xs">
       <div class="flex justify-between items-center border-b pb-1"><span class="font-extrabold">⚙️ Sandbox Settings</span><button id="gearClose" class="text-slate-400 font-bold px-1">✕</button></div>
@@ -69,7 +68,7 @@ aside{padding-bottom:env(safe-area-inset-bottom,0px)}
   <main id="stage" class="flex-1 relative bg-slate-200 overflow-hidden min-h-[190px]">
     <canvas id="bgCanvas" class="lcv"></canvas><canvas id="liqCanvas" class="lcv"></canvas><canvas id="gameCanvas" class="lcv"></canvas><canvas id="uiCanvas" class="lcv"></canvas>
     <div id="hudTag" class="pointer-events-none absolute top-2 left-2 z-10 bg-white/90 backdrop-blur border border-slate-300 px-3 py-1 rounded-full text-xs font-bold shadow-sm max-w-[92%] truncate">⚔️ Knight — Heavy armor, shield & cleave sword</div>
-    <div id="graphPop" class="hidden absolute top-10 right-2 z-40 w-[300px] max-w-[94%] bg-white/95 backdrop-blur rounded-2xl p-2 shadow-2xl border border-slate-200 text-xs"><div class="flex justify-between items-center mb-1"><b>📈 Team Performance</b><button id="graphX" class="px-2 font-bold">✕</button></div><canvas id="graphCv" width="280" height="150" class="w-full rounded-lg border border-slate-200"></canvas><div id="graphStats" class="mt-1 space-y-0.5"></div></div>
+    <div id="graphPop" class="hidden absolute top-24 right-2 z-40 w-[300px] max-w-[94%] bg-white/95 backdrop-blur rounded-2xl p-2 shadow-2xl border border-slate-200 text-xs"><div class="flex justify-between items-center mb-1"><b>📈 Team Performance</b><button id="graphX" class="px-2 font-bold">✕</button></div><canvas id="graphCv" width="280" height="150" class="w-full rounded-lg border border-slate-200"></canvas><div id="graphStats" class="mt-1 space-y-0.5"></div></div>
     <div id="inspCard" class="hidden absolute top-2 right-2 w-52 bg-white/95 backdrop-blur rounded-2xl shadow-xl border border-slate-300 p-2.5 text-xs z-20">
       <div class="flex justify-between items-center font-extrabold"><span id="inName">Knight</span><button id="inClose" class="text-slate-400 px-1">✕</button></div>
       <div id="inSub" class="text-[11px] font-bold text-slate-500">RED • 235/235 HP</div>
@@ -77,7 +76,7 @@ aside{padding-bottom:env(safe-area-inset-bottom,0px)}
       <div class="flex justify-between text-[11px] font-bold"><span>KOs: <b id="inKo">0</b></span><span>Dmg: <b id="inDmg">0</b></span></div>
     </div>
     <div id="winBanner" class="hidden absolute top-11 left-1/2 -translate-x-1/2 bg-white/95 px-5 py-2 rounded-full shadow-2xl border-2 border-slate-900 flex items-center gap-2.5 z-20">
-      <span>🏆</span><span id="winTxt" class="font-black text-sm">RED WINS!</span><button id="winClose" class="text-xs bg-slate-200 px-2 py-0.5 rounded-full font-bold">✕</button>
+      <span>🏆</span><span id="winTxt" class="font-black text-sm">RED WINS!</span><button id="graphBtn" class="text-xs bg-slate-900 text-white px-2.5 py-0.5 rounded-full font-bold">📈 Stats</button><button id="winClose" class="text-xs bg-slate-200 px-2 py-0.5 rounded-full font-bold">✕</button>
     </div>
   </main>
   <aside class="bg-white border-t lg:border-t-0 lg:border-r border-slate-200 lg:w-[390px] shrink-0 flex flex-col z-20 shadow-lg lg:shadow-none">
@@ -146,10 +145,10 @@ aside{padding-bottom:env(safe-area-inset-bottom,0px)}
   </div>
 </div>
 </div>
-<script src="data.js?v=1.2.0"></script>
-<script src="sfx.js?v=1.2.0"></script>
-<script src="assets.js?v=1.2.0"></script>
-<script src="engine.js?v=1.2.0"></script>
-<script src="ui.js?v=1.2.0"></script>
+<script src="data.js?v=1.2.1"></script>
+<script src="sfx.js?v=1.2.1"></script>
+<script src="assets.js?v=1.2.1"></script>
+<script src="engine.js?v=1.2.1"></script>
+<script src="ui.js?v=1.2.1"></script>
 </body>
 </html>

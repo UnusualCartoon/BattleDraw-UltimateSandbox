@@ -75,7 +75,7 @@ const ITEMS=[
   {id:'cwall',n:'Castle Wall',cat:'structures',env:'prop',r:13,hp:1450,bm:1,bs:1,wall:1,d:'45°/90° snapped battlements (connects to Towers!)'},
   {id:'wall',n:'Stone Wall',cat:'structures',env:'prop',r:12,hp:580,bm:1,bs:1,wall:1,d:'45°/90° snapped cobble wall'},
   {id:'castleTower',n:'Castle Tower',cat:'structures',env:'prop',r:33,hp:950,bm:1,ts:1,d:'1.5x Fortress Tower — sockets Castle Walls + buff aura'},
-  {id:'milBase',n:'Military Base',cat:'structures',env:'prop',r:25,hp:2050,bm:1,ts:1,d:'Radar bunker spawning allied Soldiers'},
+  {id:'milBase',n:'Military Base',cat:'structures',env:'prop',r:44,hp:2050,bm:1,ts:1,d:'Radar bunker spawning allied Soldiers'},
   {id:'runway',n:'Runway',cat:'structures',env:'prop',r:44,hp:1700,ts:1,d:'Airstrip scrambling Fighter Jets'},
   {id:'aa',n:'AA Missiles',cat:'structures',env:'prop',r:20,hp:760,bm:1,ts:1,d:'Homing anti-aircraft missile launcher (air only)'},
   {id:'helipad',n:'Helipad',cat:'structures',env:'prop',r:32,hp:900,ts:1,d:'Landing pad — repairs allied helicopters'},
