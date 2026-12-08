@@ -24,16 +24,16 @@ const ITEMS=[
   {id:'shotgunner',n:'Shotgunner',cat:'modern',hp:148,dmg:12,rng:120,spd:68,cd:.98,r:9,prj:'pellet',hum:1,bc:'#334155',hd:'cap',wp:'rifle',d:'6-pellet spread pump shotgun'},
   {id:'sapper',n:'Barrel Runner',cat:'modern',hp:125,dmg:135,rng:135,spd:86,cd:2,r:9,prj:'tnt',aoe:68,hum:1,bc:'#b91c1c',hd:'tnt',wp:'none',d:'Carries & hurls sparking TNT barrels'},
   {id:'rpg',n:'RPG',cat:'modern',hp:115,dmg:100,rng:290,spd:50,cd:2.3,r:9,prj:'rocket',aoe:58,ap:1,hum:1,bc:'#65a30d',hd:'tac',wp:'rpg',d:'Anti-tank rocket launcher'},
-  {id:'tank',n:'Tank',cat:'modern',hp:1050,dmg:135,rng:310,spd:42,cd:2.1,r:17.5,arm:.65,veh:1,prj:'rocket',aoe:65,d:'Heavy tracked battle tank'},
+  {id:'tank',n:'Tank',cat:'modern',hp:1050,dmg:135,rng:310,spd:42,cd:2.1,r:17.5,arm:.65,veh:1,prj:'rocket',aoe:65,d:'Shells + coaxial machine gun'},
   {id:'heli',n:'Helicopter',cat:'modern',hp:480,dmg:18,rng:275,spd:95,cd:.24,r:15,fly:1,veh:1,prj:'bullet',d:'Spinning-rotor attack gunship'},
   {id:'jet',n:'Fighter Jet',cat:'modern',hp:400,dmg:62,rng:330,spd:220,cd:.85,r:15,fly:1,jet:1,veh:1,prj:'rocket',aoe:50,d:'Supersonic missile strafing jet'},
-  {id:'bomber',n:'Stealth Bomber',cat:'modern',hp:550,dmg:95,rng:175,spd:140,cd:.38,r:17.5,fly:1,jet:1,bmb:1,veh:1,aoe:62,d:'B-2 wing dropping carpet bombs'},
+  {id:'bomber',n:'Stealth Bomber',cat:'modern',hp:550,dmg:95,rng:175,spd:140,cd:.38,r:17.5,fly:1,jet:1,bmb:1,veh:1,aoe:62,d:'Flies over the biggest enemy mass, drops 3 bombs, rearms at Runway/Base'},
   {id:'orc',n:'Orc',cat:'fantasy',hp:335,dmg:39,rng:24,spd:68,cd:.82,r:11,clv:1,hum:1,bc:'#65a30d',sk:'#65a30d',hd:'horns',wp:'axe',d:'Tusks & heavy double battleaxe'},
   {id:'dwarf',n:'Dwarf',cat:'fantasy',hp:300,dmg:34,rng:21,spd:48,cd:.78,r:9.2,arm:.38,hum:1,bc:'#475569',hd:'horns',brd:'#ea580c',wp:'hammer',d:'Horned helm, beard & warhammer'},
   {id:'zombie',n:'Zombie',cat:'fantasy',hp:140,dmg:19,rng:19,spd:50,cd:.72,r:8.6,inf:1,bc:'#713f12',sk:'#86efac',wp:'none',d:'Infects defeated organic troops'},
   {id:'wizard',n:'Wizard',cat:'fantasy',hp:110,dmg:58,rng:265,spd:50,cd:1.28,r:9,prj:'fire',aoe:52,hum:1,bc:'#2563eb',hd:'wiz',brd:'#fff',wp:'staff',d:'Pointed hat & AoE fireball staff'},
-  {id:'dragon',n:'Dragon',cat:'fantasy',hp:1600,dmg:44,rng:195,spd:82,cd:.25,r:20,fly:1,boss:1,prj:'fire',aoe:42,d:'Winged fire-breathing drake'},
-  {id:'golem',n:'Golem',cat:'fantasy',hp:1500,dmg:78,rng:34,spd:36,cd:1.4,r:16.5,arm:.7,aRes:1,slam:62,kb:185,d:'Rune stone colossus; bullet-resistant'},
+  {id:'dragon',n:'Dragon',cat:'fantasy',hp:1600,dmg:44,rng:195,spd:82,cd:.25,r:20,fly:1,boss:1,prj:'fire',aoe:42,d:'Fireballs, flame breath & dive-bomb'},
+  {id:'golem',n:'Golem',cat:'fantasy',hp:1500,dmg:78,rng:34,spd:36,cd:1.4,r:16.5,arm:.7,aRes:1,slam:62,kb:185,d:'Melee, rock throws & hides as a healing boulder'},
   {id:'giant',n:'Giant',cat:'fantasy',hp:1750,dmg:100,rng:45,spd:42,cd:1.55,r:19,hvy:1,slam:72,kb:250,bc:'#92400e',wp:'club',d:'Towering brute with spiked club'},
   {id:'slime',n:'Slime',cat:'fantasy',hp:175,dmg:18,rng:19,spd:65,cd:.7,r:10.2,split:2,d:'Splits into smaller slimes on KO'},
   {id:'skeleton',n:'Skeleton',cat:'fantasy',hp:80,dmg:18,rng:19,spd:78,cd:.58,r:8.2,aRes:1,hum:1,bc:'#f8fafc',sk:'#f8fafc',wp:'sword',d:'Undead warrior; resists arrows'},
@@ -53,7 +53,7 @@ const ITEMS=[
   {id:'hornet',n:'Hornet',cat:'special',hp:530,dmg:44,rng:34,spd:135,cd:.42,r:9.2,ddg:.35,hum:1,sp:'hornet',bc:'#dc2626',sk:'#fff',hd:'vessel',wp:'lance',d:'Needle lunge & Gossamer Silk storm'},
   {id:'mario',n:'Mario',cat:'special',hp:490,dmg:42,rng:185,spd:94,cd:.62,r:9.2,prj:'fire',hum:1,sp:'mario',bc:'#2563eb',hd:'capR',wp:'none',d:'Jump-stomp slam & bouncing fireballs'},
   {id:'link',n:'Link',cat:'special',hp:540,dmg:46,rng:195,spd:90,cd:.58,r:9.2,prj:'arrow',mel:32,hum:1,sp:'link',bc:'#16a34a',hd:'hood',wp:'sword',sh:'#2563eb',d:'Spin attack, bombs & bow'},
-  {id:'zeus',n:'Zeus',cat:'special',hp:1200,dmg:85,rng:345,spd:72,cd:1.05,r:13.5,fly:1,boss:1,hum:1,sp:'zeus',bc:'#f8fafc',brd:'#fff',wp:'bolt',d:'Sky god hurling chain lightning'},
+  {id:'zeus',n:'Zeus',cat:'special',hp:1200,dmg:85,rng:345,spd:72,cd:1.05,r:13.5,fly:1,boss:1,hum:1,sp:'zeus',bc:'#f8fafc',brd:'#fff',wp:'bolt',d:'Chain lightning, thrown bolts that strike & shockwaves'},
   {id:'rocketeer',n:'Mega Rocketeer',cat:'special',hp:170,dmg:620,rng:385,spd:42,cd:6.4,r:9.8,prj:'mega',aoe:175,hum:1,bc:'#facc15',hd:'tac',wp:'rpg',d:'Hazmat trooper firing mushroom-cloud warheads'},
   {id:'ironMan',n:'Iron Man',cat:'special',hp:880,dmg:55,rng:315,spd:120,cd:.62,r:9.8,fly:1,arm:.38,hum:1,sp:'ironman',bc:'#dc2626',sk:'#facc15',hd:'helm',d:'Piercing laser, 5 homing missiles & Unibeam'},
   {id:'capAmerica',n:'Captain America',cat:'special',hp:820,dmg:58,rng:225,spd:108,cd:.72,r:9.6,arm:.5,blk:1,mel:28,hum:1,sp:'cap',bc:'#1d4ed8',hd:'capB',sh:'#dc2626',d:'Front block + 5-bounce Vibranium shield'},
@@ -65,7 +65,7 @@ const ITEMS=[
   {id:'water',n:'Water',cat:'terrain',env:'liq',r:26,d:'Zero-lag river — slows ground units 55% & douses fire'},
   {id:'lava',n:'Lava',cat:'terrain',env:'liq',r:25,d:'Zero-lag magma sea — paint & carve freely at 60 FPS'},
   {id:'ice',n:'Ice',cat:'terrain',env:'liq',r:26,d:'Slippery glacier — heavy blasts shatter into water'},
-  {id:'tree',n:'Tree',cat:'terrain',env:'prop',r:25,hp:220,bm:1,bs:1,d:'Large biome tree (Oak, Pine, Cactus, or Deadwood)'},
+  {id:'tree',n:'Tree',cat:'terrain',env:'prop',r:32,hp:220,bm:1,bs:1,d:'Large biome tree (Oak, Pine, Cactus, or Deadwood)'},
   {id:'bush',n:'Bush',cat:'terrain',env:'zone',r:13,d:'Low stealth shrub — hides troops (half tree size)'},
   {id:'boulder',n:'Boulder',cat:'terrain',env:'prop',r:22,hp:1450,bm:1,bs:1,d:'Craggy multi-plane 3D granite boulder'},
   {id:'trench',n:'Trench',cat:'terrain',env:'zone',r:22,d:'Earth berm & duckboard planks (65% ranged cover)'},
@@ -78,11 +78,12 @@ const ITEMS=[
   {id:'milBase',n:'Military Base',cat:'structures',env:'prop',r:25,hp:2050,bm:1,ts:1,d:'Radar bunker spawning allied Soldiers'},
   {id:'runway',n:'Runway',cat:'structures',env:'prop',r:28,hp:1700,ts:1,d:'Airstrip scrambling Fighter Jets'},
   {id:'c4',n:'Remote C4',cat:'structures',env:'prop',r:13,hp:80,d:'Twin C4 bricks — detonate anytime via 💥 C4 button'},
-  {id:'mine',n:'Landmine',cat:'structures',env:'prop',r:12,hp:40,d:'Steel proximity pressure-plate blast trap'},
+  {id:'mine',n:'Landmine',cat:'structures',env:'prop',r:7,hp:40,d:'Steel proximity pressure-plate blast trap'},
   {id:'barrel',n:'Oil Barrel',cat:'structures',env:'prop',r:14,hp:45,bm:1,bs:1,d:'Red steel drum — explodes into burning oil pool'},
   {id:'hedgehog',n:'Tank Hedgehog',cat:'structures',env:'prop',r:18,hp:650,bh:1,d:'3D crossed steel girders blocking vehicles & cavalry'},
-  {id:'sandbag',n:'Sandbags',cat:'structures',env:'prop',r:18,hp:320,bm:1,low:1,d:'Curved 6-bag bunker — allies shoot over; blocks foes'}
+  {id:'sandbag',n:'Sandbags',cat:'structures',env:'prop',r:10,hp:320,bm:1,low:1,line:1,d:'Line tool — drag in ANY direction to lay a sandbag wall'}
 ];
+ITEMS.forEach(x=>{if(x.cat==='special'){x.hp=Math.round(x.hp*1.15);x.dmg=Math.round(x.dmg*1.12);}});
 const SUBS={drone:{id:'drone',n:'Drone',hp:32,dmg:58,rng:18,spd:170,cd:.2,r:6,fly:1,kami:42},bee:{id:'bee',n:'Bee',hp:16,dmg:9,rng:14,spd:160,cd:.45,r:4.5,fly:1}};
   const BY = {};
   ITEMS.forEach(x => BY[x.id] = x);

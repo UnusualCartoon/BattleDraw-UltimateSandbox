@@ -43,7 +43,7 @@ uiCv.addEventListener('pointerdown',e=>{
   uiCv.setPointerCapture(e.pointerId);const rc=uiCv.getBoundingClientRect();S.cur.x=e.clientX-rc.left;S.cur.y=e.clientY-rc.top;S.cur.inside=S.cur.down=true;lastPt={x:S.cur.x,y:S.cur.y};pDist=0;sMod=false;
   if(S.tool==='inspect'){S.inspected=S.units.find(u=>!u.dead&&Math.hypot(u.x-S.cur.x,u.y-S.cur.y)<=u.r+12)||null;return;}
   if(S.tool==='erase'){if(eraseSeg(S.cur.x,S.cur.y,S.cur.x,S.cur.y))sMod=true;return;}
-  if(BY[S.sel]&&BY[S.sel].wall){S.wallDrag={x0:S.cur.x,y0:S.cur.y,x1:S.cur.x,y1:S.cur.y};return;}
+  if(BY[S.sel]&&(BY[S.sel].wall||BY[S.sel].line)){S.wallDrag={x0:S.cur.x,y0:S.cur.y,x1:S.cur.x,y1:S.cur.y};return;}
   if(BY[S.sel]&&BY[S.sel].env==='liq'){sfx('pop');paintLiq(S.sel,S.cur.x,S.cur.y,S.cur.x,S.cur.y,getLR(S.sel));sMod=true;return;}
   paintAt(S.cur.x,S.cur.y,S.tool==='stamp');
 });
@@ -57,7 +57,7 @@ uiCv.addEventListener('pointermove',e=>{
   }
   lastPt={x:nx,y:ny};S.cur.x=nx;S.cur.y=ny;
 });
-const endPtr=()=>{if(S.wallDrag){wallPts(S.wallDrag.x0,S.wallDrag.y0,S.wallDrag.x1,S.wallDrag.y1).forEach(([px,py])=>spawnEnv(S.sel,px,py,S.team));S.wallDrag=null;sfx('pop');if(!S.running)saveSnap();}else if(sMod&&!S.running){sMod=false;saveSnap();}S.cur.down=false;};
+const endPtr=()=>{if(S.wallDrag){const wd=S.wallDrag,sa=Math.atan2(wd.y1-wd.y0,wd.x1-wd.x0);wallPts(wd.x0,wd.y0,wd.x1,wd.y1).forEach(([px,py])=>spawnEnv(S.sel,px,py,S.team,sa));S.wallDrag=null;sfx('pop');if(!S.running)saveSnap();}else if(sMod&&!S.running){sMod=false;saveSnap();}S.cur.down=false;};
 uiCv.addEventListener('pointerup',endPtr);uiCv.addEventListener('pointercancel',endPtr);uiCv.addEventListener('pointerleave',()=>{S.cur.inside=false;endPtr();});
 
 function setTool(m){
