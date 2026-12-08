@@ -75,7 +75,7 @@ function renderCards(){
     if(S.cat!=='all'&&it.cat!==S.cat)continue;if(q&&!(`${it.n} ${it.d} ${it.cat}`).toLowerCase().includes(q))continue;
     const b=document.createElement('button');b.className=`ucard bg-white border border-slate-200 rounded-2xl p-1.5 flex flex-col items-center text-center ${S.sel===it.id?'usel':''}`;
     const cv=document.createElement('canvas');cv.width=cv.height=48;cv.className='w-11 h-11';
-    cv.getContext('2d').drawImage(getStamp(it.id,S.team,S.stGear,S.stWep==='totem'||S.stWep==='all'?'sword':S.stWep,S.stWep==='totem'),0,0,48,48);
+    try{cv.getContext('2d').drawImage(getStamp(it.id,S.team,S.stGear,S.stWep==='totem'||S.stWep==='all'?'sword':S.stWep,S.stWep==='totem'),0,0,48,48);}catch(_){}
     const sp=document.createElement('span');sp.className='text-[11px] font-extrabold text-slate-800 truncate w-full mt-0.5';sp.textContent=it.n;
     b.append(cv,sp);b.onclick=()=>{S.sel=it.id;if(S.tool==='erase'||S.tool==='inspect')setTool('paint');document.getElementById('hudTag').textContent=`⚔️ ${it.n} — ${it.d}`;document.getElementById('steveBar').classList.toggle('hidden',it.id!=='steve');renderCards();};
     g.appendChild(b);

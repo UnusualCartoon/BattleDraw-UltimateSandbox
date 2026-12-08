@@ -65,7 +65,7 @@ const ITEMS=[
   {id:'water',n:'Water',cat:'terrain',env:'liq',r:26,d:'Zero-lag river — slows ground units 55% & douses fire'},
   {id:'lava',n:'Lava',cat:'terrain',env:'liq',r:25,d:'Zero-lag magma sea — paint & carve freely at 60 FPS'},
   {id:'ice',n:'Ice',cat:'terrain',env:'liq',r:26,d:'Slippery glacier — heavy blasts shatter into water'},
-  {id:'tree',n:'Tree',cat:'terrain',env:'prop',r:32,hp:220,bm:1,bs:1,d:'Large biome tree (Oak, Pine, Cactus, or Deadwood)'},
+  {id:'tree',n:'Tree',cat:'terrain',env:'prop',r:28,hp:220,bm:1,bs:1,d:'Large biome tree (Oak, Pine, Cactus, or Deadwood)'},
   {id:'bush',n:'Bush',cat:'terrain',env:'zone',r:13,d:'Low stealth shrub — hides troops (half tree size)'},
   {id:'boulder',n:'Boulder',cat:'terrain',env:'prop',r:22,hp:1450,bm:1,bs:1,d:'Craggy multi-plane 3D granite boulder'},
   {id:'trench',n:'Trench',cat:'terrain',env:'zone',r:22,d:'Earth berm & duckboard planks (65% ranged cover)'},
