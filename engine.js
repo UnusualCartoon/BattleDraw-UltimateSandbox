@@ -65,7 +65,7 @@ function spawnUnit(id,tm,x,y,par=null,cfg=null){
   const d=BY[id];if(!d||d.env)return null;
   const g=id==='steve'?((cfg&&cfg.gear)||S.stGear):null,rw=id==='steve'?((cfg&&cfg.wep)||S.stWep):null,tot=id==='steve'&&(rw==='totem'||(cfg&&cfg.totem)),w=rw==='totem'?'all':rw;
   const hp=id==='steve'?(TIERS[g]||TIERS.diamond).hp:d.hp,a0=(tm==='blue'||(S.tc===4&&tm==='gold'))?Math.PI:0;
-  const u={uid:S.uid++,id,parent:par,team:tm,x,y,vx:d.jet?Math.cos(a0)*d.spd:0,vy:0,z:d.fly?18:0,vz:0,hp,maxHp:hp,r:d.r,sc:1,rage:0,cd:Math.random()*(d.cd||.5),spCd:1.2+Math.random(),cyc:0,gear:g,wep:w,curWep:w==='all'?'sword':w,hasTotem:tot,totemBuff:0,gapCd:2+Math.random()*2,gapReg:0,fuse:0,charged:0,sniffT:1.5,sonicCd:2.5,manning:null,ang:a0,ph:Math.random()*6.28,atk:0,roll:0,tgt:null,rt:0,bush:0,trench:0,ice:0,water:0,rev:0,stun:0,chill:0,fear:0,burn:0,splits:d.split||0,slam:0,ko:0,dmg:0,dead:0,bombs:3,rearm:0,hide:0,breath:0,dive:0,mgCd:0,bt:0};
+  const u={uid:S.uid++,id,parent:par,team:tm,x,y,vx:d.jet?Math.cos(a0)*d.spd:0,vy:0,z:d.fly?(id==='ironMan'?46:18):0,vz:0,hp,maxHp:hp,r:d.r,sc:1,rage:0,cd:Math.random()*(d.cd||.5),spCd:1.2+Math.random(),cyc:0,gear:g,wep:w,curWep:w==='all'?'sword':w,hasTotem:tot,totemBuff:0,gapCd:2+Math.random()*2,gapReg:0,fuse:0,charged:0,sniffT:1.5,sonicCd:2.5,manning:null,ang:a0,ph:Math.random()*6.28,atk:0,roll:0,tgt:null,rt:0,bush:0,trench:0,ice:0,water:0,rev:0,stun:0,chill:0,fear:0,burn:0,splits:d.split||0,slam:0,ko:0,dmg:0,dead:0,bombs:3,rearm:0,hide:0,breath:0,dive:0,mgCd:0,bt:0};
   S.units.push(u);return u;
 }
 function spawnEnv(id,x,y,tm=S.team,sa=0){
@@ -188,6 +188,7 @@ function step(dt){
         if(u.dive>0){u.dive-=dt;u.vx=Math.cos(u.ang)*440;u.vy=Math.sin(u.ang)*440;S.parts.push({x:u.x,y:u.y,r:10,col:'#fb923c',life:.15,max:.15});if(u.dive<=0){explode(u.x,u.y,72,105,u,'#fb923c');u.vx*=.2;u.vy*=.2;}}
         else if(u.breath<=0&&u.spCd<=0&&dist<235){u.cyc++;if(dist>130&&u.cyc%2===0){u.spCd=5;u.dive=.5;S.texts.push({x:u.x,y:u.y-24,txt:'🐉 DIVE!',col:'#dc2626',life:.7});}else{u.spCd=4.2;u.breath=1.3;S.texts.push({x:u.x,y:u.y-24,txt:'🔥 BREATH',col:'#ea580c',life:.7});}}
       }
+      if(u.id==='ironMan'){u.z=46+Math.sin(u.ph*.5+u.uid)*4;const sd=u.uid%2?1:-1;u.vx+=-Math.sin(u.ang)*sd*90*dt;u.vy+=Math.cos(u.ang)*sd*90*dt;}
       if(u.id==='tank'){u.mgCd-=dt;if(u.mgCd<=0&&dist<235){u.mgCd=.1;fireProj(u,tgt.x,tgt.y,'tracer',8,0,{ang:u.ang+(Math.random()-.5)*.16});}}
       if(u.id==='golem'&&u.spCd<=0&&dist>60&&dist<260){u.spCd=3.5;u.cyc++;if(u.hp<u.maxHp*.55&&u.cyc%3===0){u.hide=4.5;u.tgt=null;S.texts.push({x:u.x,y:u.y-24,txt:'🪨 HIDING',col:'#78716c',life:.8});}else fireProj(u,tgt.x,tgt.y,'rock',80,50,{r:8});}
       if(u.id==='warden'){u.sonicCd-=dt;if(u.sonicCd<=0&&dist>45&&dist<=220){u.sonicCd=3.2;sfx('sonic');const ex=u.x+Math.cos(u.ang)*220,ey=u.y+Math.sin(u.ang)*220;S.sonics.push({x1:u.x,y1:u.y,x2:ex,y2:ey,life:.42,max:.42});for(const e of S.units)if(!e.dead&&e.team!==u.team&&segD(e.x,e.y,u.x,u.y,ex,ey)<e.r+16)dealDmg(e,118,u,'sonic',210,dx,dy);}}
@@ -305,8 +306,9 @@ function drawGame(now){
     gmCtx.save();gmCtx.fillStyle='rgba(15,23,42,.18)';gmCtx.beginPath();gmCtx.ellipse(u.x,u.y+u.r*.72,u.r*.75,u.r*.3,0,0,6.28);gmCtx.fill();
     gmCtx.translate(u.x,u.y-u.z*.55-bob);if((u.bush||d.clk)&&u.rev<=0)gmCtx.globalAlpha=.42;
     if(u.charged||u.totemBuff>0||u.gapReg>0){gmCtx.strokeStyle=u.charged?'#38bdf8':'#facc15';gmCtx.lineWidth=2.4;gmCtx.beginPath();gmCtx.arc(0,0,u.r+4,0,6.28);gmCtx.stroke();}
-    if(d.veh){gmCtx.save();gmCtx.rotate(u.ang);gmCtx.drawImage(st,-sz/2,-sz/2,sz,sz);if(u.id==='heli'){gmCtx.rotate(now*.022);gmCtx.strokeStyle=INK;gmCtx.lineWidth=2.2;gmCtx.beginPath();gmCtx.moveTo(-18,0);gmCtx.lineTo(18,0);gmCtx.moveTo(0,-18);gmCtx.lineTo(0,18);gmCtx.stroke();}gmCtx.restore();}
+    if(d.veh){gmCtx.save();gmCtx.rotate(u.ang);gmCtx.drawImage(st,-sz/2,-sz/2,sz,sz);if(u.id==='heli'){gmCtx.rotate(now*.022);gmCtx.strokeStyle=INK;gmCtx.lineWidth=2.2;gmCtx.beginPath();gmCtx.moveTo(-27,0);gmCtx.lineTo(27,0);gmCtx.moveTo(0,-27);gmCtx.lineTo(0,27);gmCtx.stroke();}gmCtx.restore();}
     else{gmCtx.save();gmCtx.translate(Math.cos(u.ang)*u.atk*4,Math.sin(u.ang)*u.atk*2);gmCtx.scale((Math.cos(u.ang)<0?-1:1)*(1+u.atk*.12),1-u.atk*.08);gmCtx.rotate((mv?Math.sin(u.ph)*.09:0)-u.atk*.26+(u.roll>0?u.roll*6.28:0));gmCtx.drawImage(st,-sz/2,-sz/2,sz,sz);if(u.fuse>0&&Math.sin(now*.045)>0){gmCtx.fillStyle='rgba(255,255,255,.75)';gmCtx.beginPath();gmCtx.arc(0,0,u.r*sw,0,6.28);gmCtx.fill();}gmCtx.restore();}
+    if(u.id==='ironMan'&&S.running){const fl=Math.sin(now*.06)*2.5;gmCtx.fillStyle='rgba(251,146,60,.85)';gmCtx.beginPath();gmCtx.ellipse(-4,u.r+6,2.4,6+fl,0,0,6.28);gmCtx.ellipse(4,u.r+6,2.4,6+fl,0,0,6.28);gmCtx.fill();gmCtx.fillStyle='#e0f2fe';gmCtx.beginPath();gmCtx.ellipse(-4,u.r+4,1.2,3,0,0,6.28);gmCtx.ellipse(4,u.r+4,1.2,3,0,0,6.28);gmCtx.fill();}
     if(u.hp<u.maxHp){const w=Math.max(16,u.r*1.6);gmCtx.fillStyle='#0f172a';gmCtx.fillRect(-w/2,-u.r-9,w,3.2);gmCtx.fillStyle=TEAMS[u.team].c;gmCtx.fillRect(-w/2,-u.r-9,w*Math.max(0,u.hp/u.maxHp),3.2);}
     gmCtx.restore();
   }
