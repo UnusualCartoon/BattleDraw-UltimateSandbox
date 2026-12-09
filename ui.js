@@ -150,9 +150,34 @@ document.querySelectorAll('.pr-b').forEach(b=>b.onclick=()=>{loadPreset(b.datase
   const ip=document.getElementById('invPanel'),ib=document.getElementById('invBody'),pkP=document.getElementById('pickPanel'),pkB=document.getElementById('pickBody'),tplB=document.getElementById('tplGear'),inG=document.getElementById('inGear');
   let invT=null,invTpl=false;
   const EMPTY=()=>({head:null,chest:null,legs:null,w:[null,null,null],sp:[null,null,null,null]});
-  const normInv=t=>{const i=t.inv||(t.inv=EMPTY());i.w=i.w||[null,null,null];i.sp=i.sp||[null,null,null,null];return i;};
-  const isEmpty=i=>!i.head&&!i.chest&&!i.legs&&!i.w.some(Boolean)&&!i.sp.some(Boolean);
+  const normInv=t=>{const i=t.inv||(t.inv=BD.engine.defInv(t.id));i.w=i.w||[null,null,null];i.sp=i.sp||[null,null,null,null];return i;};
+  const isEmpty=i=>JSON.stringify(i)===JSON.stringify(BD.engine.defInv(invT.id));
   const SLOT_T={head:'Headwear',chest:'Chest',legs:'Legs / Feet',w:'Weapon',sp:'Special Item'};
+  const icC={};
+  function iconCanvas(kind,id){const key=kind+':'+id;if(icC[key])return icC[key];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),A=BD.assets;
+    const R=(x,y,w,h,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,4);g.fill();g.strokeStyle='#0f172a';g.lineWidth=2;g.stroke();},O=(x,y,r,f)=>{g.fillStyle=f;g.beginPath();g.arc(x,y,r,0,6.283);g.fill();g.strokeStyle='#0f172a';g.lineWidth=2;g.stroke();};
+    try{
+      if(kind==='w')A.dst(g,A.getStamp('__wi','red','diamond','sword',false,false,id,''),0,0,64,64,true);
+      else if(kind==='sp'){const d=BD.SPECIALS[id];
+        if(d.k==='shield'){g.lineWidth=2.5;g.strokeStyle='#0f172a';g.fillStyle=d.sh;g.beginPath();
+          if(id==='buckler')g.arc(32,32,14,0,6.283);else if(id==='round'||id==='vibshield')g.arc(32,32,24,0,6.283);
+          else if(id==='kite'){g.moveTo(14,10);g.lineTo(50,10);g.lineTo(50,30);g.quadraticCurveTo(50,48,32,58);g.quadraticCurveTo(14,48,14,30);g.closePath();}
+          else if(id==='riot')g.roundRect(14,6,36,52,8);else if(id==='tower')g.roundRect(16,4,32,56,4);
+          else{for(let k=0;k<6;k++){const a=k*1.047+.52;g[k?'lineTo':'moveTo'](32+Math.cos(a)*24,32+Math.sin(a)*24);}g.closePath();}
+          g.fill();g.stroke();
+          if(id==='vibshield'){O(32,32,16,'#f8fafc');O(32,32,9,'#dc2626');O(32,32,4,'#1d4ed8');}else if(id==='riot')R(20,14,24,12,'#bae6fd');else if(id==='energy'){g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(32,32,10,0,6.283);g.fill();}else O(32,32,5,'#e2e8f0');}
+        else if(id==='bandage'){R(10,22,44,20,'#f8fafc');g.fillStyle='#dc2626';g.fillRect(28,25,8,14);g.fillRect(24,29,16,6);}
+        else if(id==='stim'){R(4,22,6,20,'#475569');R(10,26,34,12,'#e2e8f0');g.fillStyle='#38bdf8';g.fillRect(14,29,24,6);R(44,29,8,6,'#94a3b8');g.strokeStyle='#0f172a';g.lineWidth=3;g.beginPath();g.moveTo(52,32);g.lineTo(61,32);g.stroke();}
+        else if(id==='potion'){R(21,26,22,30,'#ef4444');R(27,12,10,16,'#e2e8f0');R(25,7,14,7,'#a16207');}
+        else if(id==='apple'){O(32,37,18,'#facc15');g.fillStyle='#78350f';g.fillRect(30,10,4,10);O(41,16,6,'#22c55e');}
+        else if(id==='medkit'){R(24,8,16,9,'#94a3b8');R(8,16,48,36,'#f8fafc');g.fillStyle='#dc2626';g.fillRect(28,22,8,24);g.fillRect(20,30,24,8);}
+        else if(id==='ammoS'){for(let i=0;i<4;i++)R(14+i*10,8,7,18,'#fbbf24');R(8,24,48,28,'#4d5d3b');g.fillStyle='#e2e8f0';g.fillRect(14,34,20,4);}
+        else{R(6,12,52,42,'#a16207');g.strokeStyle='#78350f';g.lineWidth=3;for(const y of[24,36])g.strokeRect(6,y,52,0.1);R(26,28,12,8,'#e2e8f0');}}
+      else{const a=BD.ARMOR[id],v=kind==='head'?'hd='+a.hd:kind==='chest'?'bc='+a.bc+(a.hd2?';hd='+a.hd2:''):'bt='+a.bt,st=A.getStamp('soldier','red','diamond','sword',false,false,'none',v),
+        cr=kind==='head'?[36,10,56,56]:kind==='chest'?[34,52,60,38]:[34,72,60,36],sc=Math.min(60/cr[2],60/cr[3]);g.drawImage(st,cr[0],cr[1],cr[2],cr[3],32-cr[2]*sc/2,32-cr[3]*sc/2,cr[2]*sc,cr[3]*sc);}
+    }catch(e){}
+    return icC[key]=c;}
+  function paintIcons(root){root.querySelectorAll('canvas[data-ic]').forEach(cv=>{const p=cv.dataset.ic.split(':'),ic=iconCanvas(p[0],p[1]);if(ic)cv.getContext('2d').drawImage(ic,0,0,64,64);});}
   function itemsFor(kind){const out=[];
     if(kind==='w')for(const k in BD.WEAPONS){if(k==='none')continue;const d=BD.WEAPONS[k];out.push({id:k,n:d.n,e:d.e,sec:d.g});}
     else if(kind==='sp')for(const k in BD.SPECIALS){const d=BD.SPECIALS[k];out.push({id:k,n:d.n,e:d.e,sec:d.k==='heal'?'Healing':d.k==='ammo'?'Ammo':'Shields'});}
@@ -163,7 +188,7 @@ document.querySelectorAll('.pr-b').forEach(b=>b.onclick=()=>{loadPreset(b.datase
   function syncInv(){const inv=invT.inv;if(invTpl)S.tplInv=isEmpty(inv)?null:JSON.parse(JSON.stringify(inv));else BD.engine.applyInv(invT);renderInv();}
   function tile(kind,i,label){const inv=normInv(invT),c=curOf(inv,kind,i),id=kind==='sp'?(c&&c.id):c,d=id?defOf(kind,id):null,b=BY[invT.id];
     const def=(kind==='w'&&i===0&&!id)?(BD.WEAPONS[b.wp]||{n:'Default',e:'⭐'}):null,dd=d||def;
-    return `<div class="flex items-center gap-1.5"><button data-k="${kind}" data-i="${i}" class="relative w-14 h-14 shrink-0 rounded-xl border-2 ${id?'border-slate-900 bg-white':'border-slate-300 bg-slate-50'} flex flex-col items-center justify-center text-xl leading-none">${dd?dd.e:''}<span class="text-[8px] font-bold leading-tight mt-0.5 text-center px-0.5">${dd?dd.n:''}</span>${kind==='sp'&&c?`<b class="absolute -top-1 -right-1 bg-slate-900 text-white rounded-full min-w-[18px] h-[18px] text-[10px] flex items-center justify-center">${c.n}</b>`:''}</button><span class="font-bold text-slate-600 leading-tight">${label}</span></div>`;}
+    return `<div class="flex items-center gap-1.5"><button data-k="${kind}" data-i="${i}" class="relative w-14 h-14 shrink-0 rounded-xl border-2 ${id?'border-slate-900 bg-white':'border-slate-300 bg-slate-50'} flex flex-col items-center justify-center text-xl leading-none">${dd?`<canvas data-ic="${kind}:${id||b.wp}" width="64" height="64" class="w-9 h-9"></canvas>`:''}<span class="text-[8px] font-bold leading-tight mt-0.5 text-center px-0.5">${dd?dd.n:''}</span>${kind==='sp'&&c?`<b class="absolute -top-1 -right-1 bg-slate-900 text-white rounded-full min-w-[18px] h-[18px] text-[10px] flex items-center justify-center">${c.n}</b>`:''}</button><span class="font-bold text-slate-600 leading-tight">${label}</span></div>`;}
   function renderInv(){const inv=normInv(invT),b=BY[invT.id],g=BD.engine.gearInfo(invT.id,inv);
     ib.innerHTML=`<div class="flex justify-between items-center font-extrabold text-base border-b border-slate-300 pb-1"><span>${b.n}${invTpl?' <span class="text-xs font-bold text-slate-500">(spawn gear)</span>':''}</span><button id="invX" class="px-2 text-slate-500">✕</button></div>
     <div class="flex gap-2"><canvas id="invPrev" width="120" height="170" class="w-[34%] max-w-[130px] self-start bg-slate-50 border border-slate-200 rounded-xl"></canvas>
@@ -171,8 +196,9 @@ document.querySelectorAll('.pr-b').forEach(b=>b.onclick=()=>{loadPreset(b.datase
     <div class="text-[10px] font-bold text-slate-500">Armor ${Math.round(g.arm*100)}% • +${g.hp} HP${g.fly?' • Flight':''} — Special items (ammo, heals, shields):</div>
     <div class="grid grid-cols-4 gap-1">${[0,1,2,3].map(i=>tile('sp',i,'').replace('<span class="font-bold text-slate-600 leading-tight"></span>','')).join('')}</div>
     <div class="flex gap-2 pt-1"><button id="invReset" class="flex-1 py-2 rounded-full bg-slate-100 font-bold">Reset</button><button id="invDone" class="flex-1 py-2 rounded-full bg-emerald-500 text-white font-bold">Done</button></div>`;
+    paintIcons(ib);
     ib.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>openPick(x.dataset.k,+x.dataset.i));
-    document.getElementById('invReset').onclick=()=>{invT.inv=EMPTY();syncInv();};
+    document.getElementById('invReset').onclick=()=>{invT.inv=BD.engine.defInv(invT.id);syncInv();};
     document.getElementById('invDone').onclick=document.getElementById('invX').onclick=()=>ip.classList.add('hidden');
     const pc=document.getElementById('invPrev'),pg=pc.getContext('2d'),vis=['hd','bc','bt','sh'].filter(k=>g[k]).map(k=>k+'='+g[k]).join(';'),w1=inv.w[0]&&BD.WEAPONS[inv.w[0]]?inv.w[0]:null;
     try{BD.assets.dst(pg,BD.assets.getStamp(invT.id,invT.team||S.team,'diamond','sword',false,false,w1,vis),0,8,120,150);}catch(e){}}
@@ -183,15 +209,15 @@ document.querySelectorAll('.pr-b').forEach(b=>b.onclick=()=>{loadPreset(b.datase
     const qty=()=>{const c=inv.sp[i],el=document.getElementById('pkQty');if(kind!=='sp'||!c){el.innerHTML='';return;}el.innerHTML=`<div class="flex items-center justify-center gap-3 mb-2 font-bold">Qty <button id="qM" class="w-7 h-7 rounded-full bg-slate-200 font-black">−</button><b>${c.n}</b><button id="qP" class="w-7 h-7 rounded-full bg-slate-900 text-white font-black">+</button></div>`;
       document.getElementById('qM').onclick=()=>{c.n=Math.max(0,c.n-1);syncInv();qty();};document.getElementById('qP').onclick=()=>{c.n=Math.min(9,c.n+1);syncInv();qty();};};
     const list=()=>{const secs={};for(const d of defs)if(!q||d.n.toLowerCase().includes(q))(secs[d.sec]=secs[d.sec]||[]).push(d);const cur=curOf(inv,kind,i),cid=kind==='sp'?(cur&&cur.id):cur;
-      const T=(id,e,n)=>`<button data-id="${id}" class="aspect-square rounded-xl border-2 ${cid===id||(!cid&&!id)?'border-slate-900 bg-slate-100':'border-slate-300'} flex flex-col items-center justify-center text-2xl leading-none">${e}<span class="text-[8px] font-bold mt-1 leading-tight text-center px-0.5">${n}</span></button>`;
+      const T=(id,e,n)=>`<button data-id="${id}" class="aspect-square rounded-xl border-2 ${cid===id||(!cid&&!id)?'border-slate-900 bg-slate-100':'border-slate-300'} flex flex-col items-center justify-center text-2xl leading-none">${id?`<canvas data-ic="${kind}:${id}" width="64" height="64" class="w-10 h-10"></canvas>`:e}<span class="text-[8px] font-bold mt-1 leading-tight text-center px-0.5">${n}</span></button>`;
       let h=`<div class="grid grid-cols-4 gap-1.5 mb-2">${T('','✖️',kind==='w'&&i===0?'Default':'None')}</div>`;
       for(const k in secs)h+=`<div class="flex items-center gap-2 my-2 text-[11px] font-bold text-slate-500"><span class="flex-1 h-px bg-slate-300"></span>${k}<span class="flex-1 h-px bg-slate-300"></span></div><div class="grid grid-cols-4 gap-1.5">${secs[k].map(d=>T(d.id,d.e,d.n)).join('')}</div>`;
-      const L=document.getElementById('pkList');L.innerHTML=h;
+      const L=document.getElementById('pkList');L.innerHTML=h;paintIcons(L);
       L.querySelectorAll('[data-id]').forEach(x=>x.onclick=()=>{const id=x.dataset.id||null;if(kind==='w')inv.w[i]=id;else if(kind==='sp')inv.sp[i]=id?{id,n:BD.SPECIALS[id].q||1}:null;else inv[kind]=id;syncInv();if(kind==='sp'&&id){qty();list();}else pkP.classList.add('hidden');});};
     document.getElementById('pkQ').oninput=e=>{q=e.target.value.trim().toLowerCase();list();};document.getElementById('pkX').onclick=()=>pkP.classList.add('hidden');
     qty();list();pkP.classList.remove('hidden');}
   function openInv(t,tpl){invT=t;invTpl=tpl;renderInv();ip.classList.remove('hidden');}
-  tplB.onclick=()=>{if(!BY[S.sel])return;openInv({id:S.sel,team:S.team,inv:S.tplInv?JSON.parse(JSON.stringify(S.tplInv)):EMPTY()},true);};
+  tplB.onclick=()=>{if(!BY[S.sel])return;openInv({id:S.sel,team:S.team,inv:S.tplInv?JSON.parse(JSON.stringify(S.tplInv)):BD.engine.defInv(S.sel)},true);};
   inG.onclick=()=>{if(S.inspected&&!S.inspected.dead)openInv(S.inspected,false);};
   function refreshGearBtns(){const it=BY[S.sel];tplB.classList.toggle('hidden',!(it&&BD.engine.canGear(it)&&S.tool!=='inspect'));tplB.textContent=S.tplInv?'🎒 Spawn Gear ●':'🎒 Spawn Gear';inG.classList.toggle('hidden',!(S.inspected&&!S.inspected.dead&&BD.engine.canGear(BY[S.inspected.id])));}
   function resize() {

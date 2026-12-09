@@ -61,22 +61,26 @@ function stepFX(dt){
 function buildGrid(){grid.clear();for(const u of S.units)if(!u.dead){const k=(((u.x/CELL)|0)<<16)^((u.y/CELL)|0);let a=grid.get(k);if(!a){a=[];grid.set(k,a);}a.push(u);}}
 function near(x,y,rad){const o=[],x0=((x-rad)/CELL)|0,x1=((x+rad)/CELL)|0,y0=((y-rad)/CELL)|0,y1=((y+rad)/CELL)|0,r2=(rad+26)**2;for(let cx=x0;cx<=x1;cx++)for(let cy=y0;cy<=y1;cy++){const a=grid.get((cx<<16)^cy);if(a)for(const u of a)if((u.x-x)**2+(u.y-y)**2<=r2)o.push(u);}return o;}
 
-const canGear=d=>!!(d&&d.hum&&!d.veh&&!d.sp&&!d.boss&&!d.fly&&d.id!=='steve');
-function gearInfo(id,inv){const A=BD.ARMOR,S=BD.SPECIALS,r={arm:0,hp:0,spd:1,fly:0,hd:null,bc:null,bt:null,sh:null};if(!inv)return r;
-  for(const k of['head','chest','legs']){const a=A[inv[k]];if(a){r.arm+=a.arm||0;r.hp+=a.hp||0;r.spd*=a.spd||1;if(a.fly)r.fly=1;if(a.hd)r.hd=a.hd;if(a.bc)r.bc=a.bc;if(a.bt)r.bt=a.bt;}}
-  if(!r.hd){const c=A[inv.chest];if(c&&c.hd2)r.hd=c.hd2;}
+const GEAR_X=new Set(['horseman','zombie','giant','centaur','mario','ironMan','capAmerica','thor','hulk','blackWidow','hawkeye']);
+const canGear=d=>!!(d&&!d.veh&&(GEAR_X.has(d.id)||(d.hum&&!d.sp&&!d.boss&&!d.fly&&d.id!=='steve')));
+function defInv(id){const d=(BD.DEFINV||{})[id]||{};return {head:d.head||null,chest:d.chest||null,legs:d.legs||null,w:(d.w||[null,null,null]).slice(),sp:(d.sp||[null,null,null,null]).map(x=>x?{...x}:null)};}
+function armSum(inv){const A=BD.ARMOR,r={arm:0,hp:0,spd:1,fly:0};for(const k of['head','chest','legs']){const a=inv&&A[inv[k]];if(a){r.arm+=a.arm||0;r.hp+=a.hp||0;r.spd*=a.spd||1;if(a.fly)r.fly=1;}}return r;}
+function gearInfo(id,inv){const A=BD.ARMOR,S=BD.SPECIALS,z={arm:0,hp:0,spd:1,fly:0,hd:null,bc:null,bt:null,sh:null};if(!inv)return z;
+  const dn=defInv(id),a=armSum(inv),b=armSum(dn),r={...z,arm:a.arm-b.arm,hp:a.hp-b.hp,spd:a.spd/b.spd,fly:(a.fly&&!b.fly)?1:0};
+  for(const k of['head','chest','legs']){if(inv[k]===dn[k])continue;const x=A[inv[k]];if(x){if(x.hd)r.hd=x.hd;if(x.bc)r.bc=x.bc;if(x.bt)r.bt=x.bt;}else{if(k==='head')r.hd='none';if(k==='chest')r.bc='#e5e7eb';if(k==='legs')r.bt='none';}}
+  if(!r.hd||r.hd==='none'){const c=A[inv.chest];if(c&&c.hd2&&inv.chest!==dn.chest&&!inv.head)r.hd=c.hd2;}
   let sa=0;for(const s of inv.sp||[])if(s){const d=S[s.id];if(d&&d.k==='shield'&&d.arm>sa){sa=d.arm;r.sh=d.sh;r.spd*=d.spd||1;}}
-  r.arm=Math.min(.8,r.arm+sa);return r;}
+  r.arm=Math.max(-.5,Math.min(.8,r.arm+sa));return r;}
 const ammoRes=W=>(W&&W.prj&&BD.AMMO[W.prj])?Math.max(8,Math.round(60/W.cd)):0;
 function ammoMaxOf(u){const b=BY[u.id];let m=ammoRes(b);if(u.inv)for(const id of u.inv.w||[])if(id)m=Math.max(m,ammoRes(BD.WEAPONS[id]));return m;}
 function chooseW(u,dist){const b=BY[u.id],sl=(u.inv&&u.inv.w)||[null,null,null],near=dist<55;let best=null;
-  for(let i=0;i<3;i++){const id=sl[i]||null;if(i>0&&!id)continue;const W=id?BD.WEAPONS[id]:b,ok=!(W.prj&&BD.AMMO[W.prj])||u.ammo>0;if(!ok)continue;const sc=(near?(W.prj?1:2):(W.prj?2:0))+W.rng/1000;if(!best||sc>best.sc)best={id,sc};}
+  for(let i=0;i<3;i++){const id=sl[i]||null;if(i>0&&!id)continue;const W=id?BD.WEAPONS[id]:b,ok=!(W.prj&&BD.AMMO[W.prj])||u.ammo>0;if(!ok)continue;const rg=W.prj||W.spw,sc=(near?(rg?1:2):(rg?2:0))+W.rng/1000-((W.spw&&dist<140)?1.5:0);if(!best||sc>best.sc)best={id,sc};}
   return best?best.id:'none';}
 function applyInv(u){const b=BY[u.id];if(!canGear(b))return;const g=gearInfo(u.id,u.inv),W=u.curW&&BD.WEAPONS[u.curW];
   let od=null;if(W)od=Object.assign({},b,{prj:undefined,aoe:undefined,ap:undefined,spr:undefined},W,{wp:W.wp});
   if(g.spd!==1||g.fly){od=od||Object.assign({},b);od.spd=(od.spd||b.spd)*g.spd;if(g.fly)od.fly=1;}
   u.od=od;u.curWpn=W?u.curW:null;u.gArm=g.arm;u.vis=['hd','bc','bt','sh'].filter(k=>g[k]).map(k=>k+'='+g[k]).join(';');
-  const nm=(u.bMax||(u.bMax=u.maxHp))+g.hp;if(nm!==u.maxHp){u.hp=Math.max(1,u.hp+nm-u.maxHp);u.maxHp=nm;}
+  const nm=Math.max(Math.round((u.bMax||(u.bMax=u.maxHp))*.4),u.bMax+g.hp);if(nm!==u.maxHp){u.hp=Math.max(1,u.hp+nm-u.maxHp);u.maxHp=nm;}
   if(g.fly&&u.z<30)u.z=40;if(!g.fly&&u.z>=30&&!b.fly)u.z=0;
   const am=ammoMaxOf(u);if(u.ammoMax===undefined){u.ammoMax=am;u.ammo=am;}else if(am>u.ammoMax){u.ammo+=am-u.ammoMax;u.ammoMax=am;}else if(am<u.ammoMax){u.ammoMax=am;u.ammo=Math.min(u.ammo,am);}}
 function spawnUnit(id,tm,x,y,par=null,cfg=null){
@@ -84,7 +88,7 @@ function spawnUnit(id,tm,x,y,par=null,cfg=null){
   const g=id==='steve'?((cfg&&cfg.gear)||S.stGear):null,rw=id==='steve'?((cfg&&cfg.wep)||S.stWep):null,tot=id==='steve'&&(rw==='totem'||(cfg&&cfg.totem)),w=rw==='totem'?'all':rw;
   const hp=id==='steve'?(TIERS[g]||TIERS.diamond).hp:d.hp,a0=(tm==='blue'||(S.tc===4&&tm==='gold'))?Math.PI:0;
   const u={uid:S.uid++,id,parent:par,team:tm,x,y,vx:d.jet?Math.cos(a0)*d.spd:0,vy:0,z:d.fly?(id==='ironMan'?46:18):0,vz:0,hp:(d.mnt&&id!=='centaur')?Math.round(hp*.6):hp,maxHp:(d.mnt&&id!=='centaur')?Math.round(hp*.6):hp,mhp:(d.mnt&&id!=='centaur')?Math.round(hp*.4):0,mmax:(d.mnt&&id!=='centaur')?Math.round(hp*.4):0,dis:0,r:d.r,sc:1,rage:0,cd:Math.random()*(d.cd||.5),spCd:1.2+Math.random(),cyc:0,gear:g,wep:w,curWep:w==='all'?'sword':w,hasTotem:tot,totemBuff:0,gapCd:2+Math.random()*2,gapReg:0,fuse:0,charged:0,sniffT:1.5,sonicCd:2.5,manning:null,ang:a0,ph:Math.random()*6.28,atk:0,roll:0,tgt:null,rt:0,bush:0,trench:0,ice:0,water:0,rev:0,stun:0,chill:0,fear:0,burn:0,splits:d.split||0,slam:0,ko:0,dmg:0,dead:0,bombs:3,rearm:0,hide:0,breath:0,dive:0,mgCd:0,bt:0};
-  if(canGear(d)){u.inv=(cfg&&cfg.inv)?JSON.parse(JSON.stringify(cfg.inv)):null;applyInv(u);if(u.inv&&u.inv.w&&u.inv.w[0]){u.curW=chooseW(u,999);applyInv(u);}}
+  if(canGear(d)){u.inv=(cfg&&cfg.inv)?JSON.parse(JSON.stringify(cfg.inv)):defInv(id);applyInv(u);if(u.inv.w.some(Boolean)){u.curW=chooseW(u,999);applyInv(u);}}
   S.units.push(u);return u;
 }
 function spawnEnv(id,x,y,tm=S.team,sa=0){
@@ -440,7 +444,7 @@ function loadPreset(pr){
     paintLiq, eraseLiq, shatterIce, clearLiq, bakeLiq, sampLiq, syncGrid,
     wallPts, stepFX, buildGrid, near,
     spawnUnit, spawnEnv, dealDmg, breakProp, explode, chainZap, fireProj,
-    applyInv, canGear, gearInfo,
+    applyInv, canGear, gearInfo, defInv,
     step, drawBg, drawWalls, drawTurret, drawGame,
     saveSnap, loadSnap, eraseSeg, paintAt, loadPreset
   };

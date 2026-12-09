@@ -8,7 +8,7 @@ const TEAMS={red:{n:'Red',c:'#ef4444',b:'bg-red-500 text-white shadow-sm',t:'tex
 const TIERS={iron:{hp:240,m:1,arm:.24,c:'#e2e8f0',lv:0},diamond:{hp:330,m:1.28,arm:.38,c:'#22d3ee',lv:0},netherite:{hp:430,m:1.55,arm:.5,c:'#52525b',lv:1}};
 const ITEMS=[
   {id:'knight',n:'Knight',cat:'medieval',hp:235,dmg:28,rng:22,spd:56,cd:.75,r:9.5,arm:.32,clv:1,hum:1,bc:'#cbd5e1',hd:'helm',wp:'sword',sh:'#94a3b8',d:'Greathelm, shield & broadsword cleave'},
-  {id:'horseman',n:'Horseman',cat:'medieval',hp:275,dmg:35,rng:28,spd:120,cd:.8,r:12,cav:1,kb:135,bc:'#cbd5e1',hd:'helm',wp:'lance',mnt:'#78350f',d:'Armored warhorse & charging lance'},
+  {id:'horseman',n:'Horseman',cat:'medieval',hp:275,dmg:35,rng:28,spd:120,cd:.8,r:12,cav:1,kb:135,bc:'#cbd5e1',hd:'helm',wp:'chargelance',mnt:'#78350f',d:'Armored warhorse & charging lance'},
   {id:'archer',n:'Archer',cat:'medieval',hp:80,dmg:18,rng:240,spd:56,cd:1,r:8.6,prj:'arrow',hum:1,bc:'#15803d',hd:'hood',wp:'bow',d:'Green hood & recurve longbow'},
   {id:'crossbow',n:'Crossbow',cat:'medieval',hp:100,dmg:42,rng:265,spd:46,cd:1.65,r:8.8,prj:'bolt',ap:1,hum:1,bc:'#78350f',hd:'kettle',wp:'xbow',d:'Kettle helm & armor-piercing bolts'},
   {id:'assassin',n:'Assassin',cat:'medieval',hp:95,dmg:52,rng:19,spd:108,cd:.5,r:8.4,clk:1,hum:1,bc:'#1e293b',sk:'#475569',hd:'mask',wp:'dagger',d:'Stealth cloak & 2.4x ambush daggers'},
@@ -18,8 +18,9 @@ const ITEMS=[
   {id:'peasant',n:'Peasant',cat:'medieval',hp:58,dmg:10,rng:21,spd:66,cd:.7,r:8,hum:1,bc:'#d6d3d1',hd:'straw',wp:'fork',d:'Straw hat & pitchfork'},
   {id:'soldier',n:'Soldier',cat:'modern',hp:120,dmg:14,rng:225,spd:66,cd:.35,r:8.8,prj:'bullet',hum:1,bc:'#4d7c0f',hd:'tac',wp:'rifle',d:'Tactical helmet & assault rifle'},
   {id:'grenadier',n:'Grenadier',cat:'modern',hp:135,dmg:54,rng:195,spd:58,cd:1.7,r:9.2,prj:'gren',aoe:52,hum:1,bc:'#365314',hd:'tac',wp:'gl',d:'Drum launcher & frag grenades'},
-  {id:'dronePilot',n:'Drone Pilot',cat:'modern',hp:95,dmg:0,rng:375,spd:46,cd:2.2,r:8.8,spw:'drone',kite:1,hum:1,bc:'#1d4ed8',hd:'cap',wp:'pad',d:'Deploys explosive quad-drones'},
+  {id:'dronePilot',n:'Drone Pilot',cat:'modern',hp:95,dmg:16,rng:165,spd:46,cd:.5,r:8.8,prj:'bullet',kite:1,hum:1,bc:'#1d4ed8',hd:'cap',wp:'pistol',d:'Pistol + drone controller that deploys explosive quad-drones'},
   {id:'sniper',n:'Sniper',cat:'modern',hp:84,dmg:105,rng:430,spd:46,cd:2.3,r:8.6,prj:'sniper',ap:1,hum:1,bc:'#3f6212',hd:'ghillie',wp:'sniper',d:'Leafy ghillie hood & AP rifle'},
+  {id:'minigunner',n:'Minigunner',cat:'modern',hp:230,dmg:5.5,rng:200,spd:38,cd:.045,r:10,prj:'bullet',spr:.3,hum:1,bc:'#374151',hd:'band',wp:'minigun',d:'Heavy rotary minigun with a huge ammo drum'},
   {id:'mgunner',n:'Machine Gunner',cat:'modern',hp:165,dmg:9.5,rng:205,spd:45,cd:.12,r:9.4,prj:'bullet',spr:.18,hum:1,bc:'#b45309',hd:'band',wp:'lmg',d:'Red bandana & rapid-fire LMG'},
   {id:'shotgunner',n:'Shotgunner',cat:'modern',hp:148,dmg:12,rng:120,spd:68,cd:.98,r:9,prj:'pellet',hum:1,bc:'#334155',hd:'cap',wp:'rifle',d:'6-pellet spread pump shotgun'},
   {id:'sapper',n:'Barrel Runner',cat:'modern',hp:125,dmg:135,rng:135,spd:86,cd:2,r:9,prj:'tnt',aoe:68,hum:1,bc:'#b91c1c',hd:'tnt',wp:'none',d:'Carries & hurls sparking TNT barrels'},
@@ -121,28 +122,37 @@ const W=(n,e,g,wp,dmg,rng,cd,x={})=>({n,e,g,wp,dmg,rng,cd,...x});
     club:W('Spiked Club','🏏','Axes & Blunt','club',38,25,.9),
     hammer:W('Warhammer','🔨','Axes & Blunt','hammer',72,29,1.5),
     shortbow:W('Shortbow','🏹','Bows','bow',14,200,.7,{sc:.85}),
-    bow:W('Bow','🏹','Bows','bow',18,240,1,{prj:'arrow'}),
+    bow:W('Recurve Bow','🏹','Bows','bow',18,240,1,{prj:'arrow'}),
     longbow:W('Longbow','🏹','Bows','bow',26,300,1.2,{sc:1.15}),
-    xbow:W('Crossbow','🎯','Bows','xbow',34,260,1.4,{prj:'bolt'}),
-    heavyxbow:W('Heavy Crossbow','🎯','Bows','xbow',54,285,2.1,{prj:'bolt',sc:1.1}),
+    xbow:W('Windlass Crossbow','🎯','Bows','xbow',34,260,1.4,{prj:'bolt'}),
+    heavyxbow:W('Heavy Arbalest','🎯','Bows','xbow',54,285,2.1,{prj:'bolt',sc:1.1}),
     staff:W('Magic Staff','🪄','Magic','staff',34,200,1.1,{prj:'soul'}),
     repulsor:W('Repulsor Gauntlet','⚡','Magic','pistol',46,300,1,{prj:'soul',col:'#38bdf8'}),
-    pistol:W('Pistol','🔫','Pistols','pistol',16,165,.5,{prj:'bullet'}),
-    revolver:W('Revolver','🔫','Pistols','pistol',28,175,.8,{prj:'bullet',col:'#64748b'}),
+    pistol:W('Glock 17','🔫','Pistols','pistol',16,165,.5,{prj:'bullet'}),
+    revolver:W('Colt Python','🔫','Pistols','pistol',28,175,.8,{prj:'bullet',col:'#64748b'}),
     deagle:W('Desert Eagle','🔫','Pistols','pistol',38,190,1,{prj:'bullet',col:'#cbd5e1',sc:1.1}),
-    mp5:W('MP5 SMG','🔫','SMGs & Shotguns','rifle',9,165,.09,{prj:'bullet',spr:.22,sc:.85}),
-    shotgun:W('Shotgun','🔫','SMGs & Shotguns','rifle',46,115,.9,{prj:'bullet',spr:.3,col:'#44403c'}),
-    rifle:W('Assault Rifle','🔫','Rifles','rifle',14,225,.35,{prj:'bullet'}),
+    mp5:W('H&K MP5','🔫','SMGs & Shotguns','rifle',9,165,.09,{prj:'bullet',spr:.22,sc:.85}),
+    shotgun:W('Mossberg 500','🔫','SMGs & Shotguns','rifle',46,115,.9,{prj:'bullet',spr:.3,col:'#44403c'}),
+    rifle:W('M4 Carbine','🔫','Rifles','rifle',14,225,.35,{prj:'bullet'}),
     m16:W('M16A4','🔫','Rifles','rifle',16,235,.3,{prj:'bullet',col:'#0f172a'}),
     m14:W('M14A1','🔫','Rifles','rifle',30,275,.55,{prj:'bullet',col:'#44403c',sc:1.1}),
     ak47:W('AK-47','🔫','Rifles','rifle',20,215,.2,{prj:'bullet',col:'#451a03'}),
-    lmg:W('Machine Gun','💥','Machine Guns','lmg',9.5,205,.12,{prj:'bullet',spr:.18}),
+    lmg:W('M60','💥','Machine Guns','lmg',9.5,205,.12,{prj:'bullet',spr:.18}),
     m249:W('M249 SAW','💥','Machine Guns','lmg',8.5,215,.1,{prj:'bullet',spr:.2,sc:1.05,col:'#0f172a'}),
-    sniper:W('Sniper Rifle','🎯','Snipers','sniper',105,430,2.3,{prj:'sniper',ap:1}),
+    sniper:W('M24 SWS','🎯','Snipers','sniper',105,430,2.3,{prj:'sniper',ap:1}),
     svd:W('SVD Dragunov','🎯','Snipers','sniper',85,400,1.7,{prj:'sniper',ap:1,col:'#44403c'}),
     barrett:W('Barrett M82','🎯','Snipers','sniper',170,470,3.4,{prj:'sniper',ap:1,sc:1.1,col:'#111827'}),
-    gl:W('Grenade Launcher','💣','Launchers','gl',54,195,1.7,{prj:'gren',aoe:52}),
-    rpg:W('RPG','🚀','Launchers','rpg',100,290,2.3,{prj:'rocket',aoe:58,ap:1})
+    gl:W('M79 Thumper','💣','Launchers','gl',54,195,1.7,{prj:'gren',aoe:52}),
+    minigun:W('M134 Minigun','💥','Machine Guns','minigun',5.5,200,.045,{prj:'bullet',spr:.3}),
+    chargelance:W('Charging Lance','🔱','Polearms','lance',55,48,1.1,{sc:.95,col:'#e5e7eb'}),
+    fireflower:W('Fire Flower','🌼','Gadgets','flower',34,200,.6,{prj:'fire'}),
+    dronectl:W('Drone Controller','🎮','Gadgets','ctl',0,375,2.2,{spw:'drone'}),
+    mjolnir:W('Mjölnir','🔨','Hero Weapons','hammer',88,30,1.1,{sc:1.1}),
+    stormbreaker:W('Stormbreaker','🪓','Hero Weapons','axe',95,34,1.3,{sc:1.2}),
+    widowbite:W("Widow's Bite",'🔫','Hero Weapons','pistol',14,175,.26,{prj:'bullet',col:'#1d4ed8'}),
+    batons:W('Electro Batons','⚡','Hero Weapons','club',26,22,.35,{sc:.7}),
+    compbow:W('Compound Bow','🏹','Hero Weapons','bow',36,330,.55,{prj:'arrow',sc:1.1}),
+    rpg:W('RPG-7','🚀','Launchers','rpg',100,290,2.3,{prj:'rocket',aoe:58,ap:1})
   };
   const AR=(slot,n,e,prot,arm,hp,x={})=>({slot,n,e,prot,arm,hp,...x});
   const ARMOR={
@@ -164,8 +174,13 @@ const W=(n,e,g,wp,dmg,rng,cd,x={})=>({n,e,g,wp,dmg,rng,cd,...x});
     potion:{k:'heal',n:'Health Potion',e:'🧪',heal:90,t:3,use:.6,q:2},apple:{k:'heal',n:'Golden Apple',e:'🍎',heal:110,t:6,use:1.2,q:2},medkit:{k:'heal',n:'Medkit',e:'🧰',heal:150,t:8,use:2,q:1},
     ammoS:{k:'ammo',n:'Ammo Box',e:'📦',amt:.5,use:.9,q:2},ammoL:{k:'ammo',n:'Ammo Crate',e:'🧱',amt:1.2,use:1.6,q:1},
     buckler:{k:'shield',n:'Buckler',e:'🥏',arm:.1,sh:'#a16207',q:1},round:{k:'shield',n:'Round Shield',e:'🛡️',arm:.16,sh:'#b45309',q:1},kite:{k:'shield',n:'Kite Shield',e:'🛡️',arm:.2,sh:'#475569',q:1},
-    riot:{k:'shield',n:'Riot Shield',e:'🛡️',arm:.25,sh:'#1e3a8a',spd:.93,q:1},energy:{k:'shield',n:'Energy Shield',e:'🔷',arm:.28,sh:'#38bdf8',q:1},tower:{k:'shield',n:'Tower Shield',e:'🛡️',arm:.32,sh:'#64748b',spd:.88,q:1}
+    riot:{k:'shield',n:'Riot Shield',e:'🛡️',arm:.25,sh:'#1e3a8a',spd:.93,q:1},energy:{k:'shield',n:'Energy Shield',e:'🔷',arm:.28,sh:'#38bdf8',q:1},vibshield:{k:'shield',n:'Vibranium Shield',e:'🛡️',arm:.34,sh:'#dc2626',q:1},
+    tower:{k:'shield',n:'Tower Shield',e:'🛡️',arm:.32,sh:'#64748b',spd:.88,q:1}
   };
+  BD.DEFINV={knight:{head:'greathelm',chest:'plate',legs:'greaves'},horseman:{head:'greathelm',chest:'chain'},spartan:{head:'crest',chest:'chain',legs:'greaves'},
+    soldier:{head:'tachelm',chest:'kevlar',legs:'combat'},grenadier:{head:'tachelm',chest:'kevlar'},rpg:{head:'tachelm',chest:'kevlar'},mgunner:{head:'bandana',chest:'carrier'},minigunner:{head:'bandana',chest:'carrier'},
+    archer:{head:'hood',chest:'leather'},wizard:{head:'wizhat',chest:'robe'},ninja:{head:'ninjahood'},crossbow:{head:'kettle',chest:'leather'},ironMan:{head:'ironhelm',chest:'ironsuit'},thor:{head:'winghelm'},
+    dronePilot:{head:'cap',w:[null,'dronectl',null]},mario:{}};
   BD.WEAPONS=WEAPONS;BD.ARMOR=ARMOR;BD.SPECIALS=SPECIALS;BD.AMMO={bullet:1,arrow:1,bolt:1,sniper:1,gren:1,rocket:1};
   BD.BY = BY;
   BD.CUSTOM_ENV = CUSTOM_ENV;
