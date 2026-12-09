@@ -147,6 +147,23 @@ document.querySelectorAll('.pr-b').forEach(b=>b.onclick=()=>{loadPreset(b.datase
     g.fillStyle='#64748b';g.fillText('Total team HP over time ('+h.length+'s)',34,H-4);
     grSt.innerHTML=T_ORD.slice(0,S.tc).map(tk=>{const al=S.units.filter(u=>!u.dead&&u.team===tk&&!u.parent).length;return `<div class="flex justify-between"><b style="color:${TEAMS[tk].c}">${TEAMS[tk].n}</b><span>${al} alive · ${Math.round(S.stats.dmg[tk]||0)} dmg · ${S.stats.ko[tk]||0} KOs</span></div>`;}).join('');}
   document.getElementById('graphBtn').onclick=()=>{grPop.classList.toggle('hidden');if(!grPop.classList.contains('hidden'))drawGraph();};document.getElementById('graphX').onclick=()=>grPop.classList.add('hidden');
+  const ip=document.getElementById('invPanel'),ib=document.getElementById('invBody'),tplB=document.getElementById('tplGear'),inG=document.getElementById('inGear');
+  let invT=null,invTpl=false;
+  function renderInv(){const WP=BD.WEAPONS,SP=BD.SUPPLIES,inv=invT.inv||(invT.inv={wep:null,sup:{}}),b=BY[invT.id],dn=(WP[b.wp]||{}).n||'none';
+    ib.innerHTML=`<div class="flex justify-between items-center font-extrabold text-sm"><span>🎒 ${invTpl?'Spawn gear — ':''}${b.n}</span><button id="invX" class="px-2">✕</button></div>
+    <div class="font-bold text-slate-500">Main weapon</div><div class="grid grid-cols-3 gap-1"><button data-w="" class="py-1.5 rounded-lg font-bold ${!inv.wep?'bg-slate-900 text-white':'bg-slate-100'}">Default<br><span class="font-normal">${dn}</span></button>${Object.keys(WP).map(k=>`<button data-w="${k}" class="py-1.5 rounded-lg font-bold ${inv.wep===k?'bg-slate-900 text-white':'bg-slate-100'}">${WP[k].e} ${WP[k].n}</button>`).join('')}</div>
+    <div class="font-bold text-slate-500 pt-1">Healing supplies <span class="font-normal">(used when hurt — heals over time, not instantly)</span></div>
+    ${Object.keys(SP).map(k=>`<div class="flex items-center justify-between bg-slate-50 rounded-lg px-2 py-1"><span>${SP[k].e} <b>${SP[k].n}</b> <span class="text-slate-500">+${SP[k].heal} HP / ${SP[k].t}s</span></span><span class="flex items-center gap-2"><button data-s="${k}" data-d="-1" class="w-7 h-7 rounded-full bg-slate-200 font-black">−</button><b class="w-4 text-center">${inv.sup[k]||0}</b><button data-s="${k}" data-d="1" class="w-7 h-7 rounded-full bg-slate-900 text-white font-black">+</button></span></div>`).join('')}
+    <div class="flex gap-2 pt-1"><button id="invReset" class="flex-1 py-2 rounded-full bg-slate-100 font-bold">Reset</button><button id="invDone" class="flex-1 py-2 rounded-full bg-emerald-500 text-white font-bold">Done</button></div>`;
+    const sync=()=>{if(invTpl)S.tplInv=(inv.wep||Object.values(inv.sup).some(v=>v>0))?JSON.parse(JSON.stringify(inv)):null;else BD.engine.applyInv(invT);renderInv();};
+    ib.querySelectorAll('[data-w]').forEach(x=>x.onclick=()=>{inv.wep=x.dataset.w||null;sync();});
+    ib.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{const k=x.dataset.s;inv.sup[k]=Math.max(0,Math.min(9,(inv.sup[k]||0)+(+x.dataset.d)));sync();});
+    document.getElementById('invReset').onclick=()=>{inv.wep=null;inv.sup={};sync();};
+    document.getElementById('invDone').onclick=document.getElementById('invX').onclick=()=>ip.classList.add('hidden');}
+  function openInv(t,tpl){invT=t;invTpl=tpl;renderInv();ip.classList.remove('hidden');}
+  tplB.onclick=()=>{if(!BY[S.sel])return;openInv({id:S.sel,inv:S.tplInv?JSON.parse(JSON.stringify(S.tplInv)):{wep:null,sup:{}}},true);};
+  inG.onclick=()=>{if(S.inspected&&!S.inspected.dead)openInv(S.inspected,false);};
+  function refreshGearBtns(){const it=BY[S.sel];tplB.classList.toggle('hidden',!(it&&BD.engine.canGear(it)&&S.tool!=='inspect'));tplB.textContent=S.tplInv?'🎒 Spawn Gear ●':'🎒 Spawn Gear';inG.classList.toggle('hidden',!(S.inspected&&!S.inspected.dead&&BD.engine.canGear(BY[S.inspected.id])));}
   function resize() {
     syncViewportHeight();
     const rc = stage.getBoundingClientRect();
@@ -205,6 +222,7 @@ document.querySelectorAll('.pr-b').forEach(b=>b.onclick=()=>{loadPreset(b.datase
     if (hudT > .12) {
       hudT = 0;
       updateHUD();
+      refreshGearBtns();
       if (!grPop.classList.contains('hidden')) drawGraph();
     }
     requestAnimationFrame(loop);

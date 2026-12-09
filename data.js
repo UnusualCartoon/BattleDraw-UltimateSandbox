@@ -97,6 +97,33 @@ const SUBS={drone:{id:'drone',n:'Drone',hp:32,dmg:58,rng:18,spd:170,cd:.2,r:6,fl
   BD.TIERS = TIERS;
   BD.ITEMS = ITEMS;
   BD.SUBS = SUBS;
+  const WEAPONS={
+    none:{n:'Fists',e:'👊',dmg:7,rng:17,cd:.7},
+    dagger:{n:'Dagger',e:'🗡️',dmg:18,rng:20,cd:.38},
+    sword:{n:'Sword',e:'⚔️',dmg:34,rng:26,cd:.75},
+    lance:{n:'Spear',e:'🔱',dmg:42,rng:40,cd:.95},
+    axe:{n:'Axe',e:'🪓',dmg:55,rng:27,cd:1.15},
+    hammer:{n:'Warhammer',e:'🔨',dmg:72,rng:29,cd:1.5},
+    club:{n:'Spiked Club',e:'🏏',dmg:38,rng:25,cd:.9},
+    fork:{n:'Pitchfork',e:'🔱',dmg:24,rng:36,cd:.8},
+    staff:{n:'Magic Staff',e:'🪄',dmg:34,rng:200,cd:1.1,prj:'soul'},
+    bow:{n:'Bow',e:'🏹',dmg:18,rng:240,cd:1,prj:'arrow'},
+    xbow:{n:'Crossbow',e:'🎯',dmg:34,rng:260,cd:1.4,prj:'bolt'},
+    pistol:{n:'Pistol',e:'🔫',dmg:16,rng:165,cd:.5,prj:'bullet'},
+    rifle:{n:'Rifle',e:'🔫',dmg:14,rng:225,cd:.35,prj:'bullet'},
+    lmg:{n:'Machine Gun',e:'💥',dmg:9.5,rng:205,cd:.12,prj:'bullet',spr:.18},
+    sniper:{n:'Sniper Rifle',e:'🎯',dmg:105,rng:430,cd:2.3,prj:'sniper',ap:1},
+    gl:{n:'Grenade Launcher',e:'💣',dmg:54,rng:195,cd:1.7,prj:'gren',aoe:52},
+    rpg:{n:'RPG',e:'🚀',dmg:100,rng:290,cd:2.3,prj:'rocket',aoe:58,ap:1}
+  };
+  const SUPPLIES={
+    bandage:{n:'Bandage',e:'🩹',heal:45,t:4,use:.8},
+    stim:{n:'Stimpack',e:'💉',heal:70,t:2.5,use:.5},
+    potion:{n:'Health Potion',e:'🧪',heal:90,t:3,use:.6},
+    apple:{n:'Golden Apple',e:'🍎',heal:110,t:6,use:1.2},
+    medkit:{n:'Medkit',e:'🧰',heal:150,t:8,use:2}
+  };
+  BD.WEAPONS=WEAPONS;BD.SUPPLIES=SUPPLIES;
   BD.BY = BY;
   BD.CUSTOM_ENV = CUSTOM_ENV;
 
