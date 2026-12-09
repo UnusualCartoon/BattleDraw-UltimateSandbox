@@ -97,33 +97,76 @@ const SUBS={drone:{id:'drone',n:'Drone',hp:32,dmg:58,rng:18,spd:170,cd:.2,r:6,fl
   BD.TIERS = TIERS;
   BD.ITEMS = ITEMS;
   BD.SUBS = SUBS;
+const W=(n,e,g,wp,dmg,rng,cd,x={})=>({n,e,g,wp,dmg,rng,cd,...x});
   const WEAPONS={
-    none:{n:'Fists',e:'👊',dmg:7,rng:17,cd:.7},
-    dagger:{n:'Dagger',e:'🗡️',dmg:18,rng:20,cd:.38},
-    sword:{n:'Sword',e:'⚔️',dmg:34,rng:26,cd:.75},
-    lance:{n:'Spear',e:'🔱',dmg:42,rng:40,cd:.95},
-    axe:{n:'Axe',e:'🪓',dmg:55,rng:27,cd:1.15},
-    hammer:{n:'Warhammer',e:'🔨',dmg:72,rng:29,cd:1.5},
-    club:{n:'Spiked Club',e:'🏏',dmg:38,rng:25,cd:.9},
-    fork:{n:'Pitchfork',e:'🔱',dmg:24,rng:36,cd:.8},
-    staff:{n:'Magic Staff',e:'🪄',dmg:34,rng:200,cd:1.1,prj:'soul'},
-    bow:{n:'Bow',e:'🏹',dmg:18,rng:240,cd:1,prj:'arrow'},
-    xbow:{n:'Crossbow',e:'🎯',dmg:34,rng:260,cd:1.4,prj:'bolt'},
-    pistol:{n:'Pistol',e:'🔫',dmg:16,rng:165,cd:.5,prj:'bullet'},
-    rifle:{n:'Rifle',e:'🔫',dmg:14,rng:225,cd:.35,prj:'bullet'},
-    lmg:{n:'Machine Gun',e:'💥',dmg:9.5,rng:205,cd:.12,prj:'bullet',spr:.18},
-    sniper:{n:'Sniper Rifle',e:'🎯',dmg:105,rng:430,cd:2.3,prj:'sniper',ap:1},
-    gl:{n:'Grenade Launcher',e:'💣',dmg:54,rng:195,cd:1.7,prj:'gren',aoe:52},
-    rpg:{n:'RPG',e:'🚀',dmg:100,rng:290,cd:2.3,prj:'rocket',aoe:58,ap:1}
+    none:W('Fists','👊','Melee','none',7,17,.7),
+    knife:W('Combat Knife','🔪','Daggers','dagger',16,19,.32,{col:'#94a3b8',sc:.9}),
+    dagger:W('Dagger','🗡️','Daggers','dagger',18,20,.38),
+    stiletto:W('Stiletto','🗡️','Daggers','dagger',22,22,.45,{col:'#cbd5e1',sc:.95}),
+    kunai:W('Kunai','🗡️','Daggers','dagger',15,18,.3,{col:'#475569',sc:.85}),
+    shortsword:W('Shortsword','⚔️','Swords','sword',28,23,.6,{sc:.85}),
+    sword:W('Arming Sword','⚔️','Swords','sword',34,26,.75),
+    broadsword:W('Broadsword','⚔️','Swords','sword',44,28,.95,{sc:1.1,col:'#cbd5e1'}),
+    longsword:W('Longsword','⚔️','Swords','sword',40,29,.85,{sc:1.2}),
+    katana:W('Katana','🗡️','Swords','sword',42,28,.55,{sc:1.1,col:'#f8fafc'}),
+    rapier:W('Rapier','🤺','Swords','sword',30,34,.5,{sc:1.2,col:'#e5e7eb'}),
+    greatsword:W('Greatsword','⚔️','Swords','sword',72,36,1.4,{sc:1.4}),
+    claymore:W('Claymore','⚔️','Swords','sword',66,35,1.3,{sc:1.35,col:'#d1d5db'}),
+    lance:W('Spear','🔱','Polearms','lance',42,40,.95),
+    pike:W('Pike','🔱','Polearms','lance',48,54,1.25,{sc:.95}),
+    fork:W('Pitchfork','🔱','Polearms','fork',24,36,.8),
+    handaxe:W('Hand Axe','🪓','Axes & Blunt','axe',34,22,.6,{sc:.8}),
+    axe:W('Axe','🪓','Axes & Blunt','axe',55,27,1.15),
+    battleaxe:W('Battle Axe','🪓','Axes & Blunt','axe',72,31,1.3,{sc:1.25}),
+    club:W('Spiked Club','🏏','Axes & Blunt','club',38,25,.9),
+    hammer:W('Warhammer','🔨','Axes & Blunt','hammer',72,29,1.5),
+    shortbow:W('Shortbow','🏹','Bows','bow',14,200,.7,{sc:.85}),
+    bow:W('Bow','🏹','Bows','bow',18,240,1,{prj:'arrow'}),
+    longbow:W('Longbow','🏹','Bows','bow',26,300,1.2,{sc:1.15}),
+    xbow:W('Crossbow','🎯','Bows','xbow',34,260,1.4,{prj:'bolt'}),
+    heavyxbow:W('Heavy Crossbow','🎯','Bows','xbow',54,285,2.1,{prj:'bolt',sc:1.1}),
+    staff:W('Magic Staff','🪄','Magic','staff',34,200,1.1,{prj:'soul'}),
+    repulsor:W('Repulsor Gauntlet','⚡','Magic','pistol',46,300,1,{prj:'soul',col:'#38bdf8'}),
+    pistol:W('Pistol','🔫','Pistols','pistol',16,165,.5,{prj:'bullet'}),
+    revolver:W('Revolver','🔫','Pistols','pistol',28,175,.8,{prj:'bullet',col:'#64748b'}),
+    deagle:W('Desert Eagle','🔫','Pistols','pistol',38,190,1,{prj:'bullet',col:'#cbd5e1',sc:1.1}),
+    mp5:W('MP5 SMG','🔫','SMGs & Shotguns','rifle',9,165,.09,{prj:'bullet',spr:.22,sc:.85}),
+    shotgun:W('Shotgun','🔫','SMGs & Shotguns','rifle',46,115,.9,{prj:'bullet',spr:.3,col:'#44403c'}),
+    rifle:W('Assault Rifle','🔫','Rifles','rifle',14,225,.35,{prj:'bullet'}),
+    m16:W('M16A4','🔫','Rifles','rifle',16,235,.3,{prj:'bullet',col:'#0f172a'}),
+    m14:W('M14A1','🔫','Rifles','rifle',30,275,.55,{prj:'bullet',col:'#44403c',sc:1.1}),
+    ak47:W('AK-47','🔫','Rifles','rifle',20,215,.2,{prj:'bullet',col:'#451a03'}),
+    lmg:W('Machine Gun','💥','Machine Guns','lmg',9.5,205,.12,{prj:'bullet',spr:.18}),
+    m249:W('M249 SAW','💥','Machine Guns','lmg',8.5,215,.1,{prj:'bullet',spr:.2,sc:1.05,col:'#0f172a'}),
+    sniper:W('Sniper Rifle','🎯','Snipers','sniper',105,430,2.3,{prj:'sniper',ap:1}),
+    svd:W('SVD Dragunov','🎯','Snipers','sniper',85,400,1.7,{prj:'sniper',ap:1,col:'#44403c'}),
+    barrett:W('Barrett M82','🎯','Snipers','sniper',170,470,3.4,{prj:'sniper',ap:1,sc:1.1,col:'#111827'}),
+    gl:W('Grenade Launcher','💣','Launchers','gl',54,195,1.7,{prj:'gren',aoe:52}),
+    rpg:W('RPG','🚀','Launchers','rpg',100,290,2.3,{prj:'rocket',aoe:58,ap:1})
   };
-  const SUPPLIES={
-    bandage:{n:'Bandage',e:'🩹',heal:45,t:4,use:.8},
-    stim:{n:'Stimpack',e:'💉',heal:70,t:2.5,use:.5},
-    potion:{n:'Health Potion',e:'🧪',heal:90,t:3,use:.6},
-    apple:{n:'Golden Apple',e:'🍎',heal:110,t:6,use:1.2},
-    medkit:{n:'Medkit',e:'🧰',heal:150,t:8,use:2}
+  const AR=(slot,n,e,prot,arm,hp,x={})=>({slot,n,e,prot,arm,hp,...x});
+  const ARMOR={
+    wizhat:AR('head','Wizard Hat','🧙',0,0,0,{hd:'wiz'}),straw:AR('head','Straw Hat','👒',0,0,0,{hd:'straw'}),bandana:AR('head','Bandana','🏴',0,0,0,{hd:'band'}),
+    ninjahood:AR('head','Ninja Hood','🥷',0,0,0,{hd:'ninja'}),cap:AR('head','Cap','🧢',0,0,0,{hd:'cap'}),hood:AR('head','Hood','🧥',0,.01,0,{hd:'hood'}),mask:AR('head','Mask','🎭',0,0,0,{hd:'mask'}),
+    kettle:AR('head','Kettle Hat','⛑️',1,.06,10,{hd:'kettle'}),tachelm:AR('head','Combat Helmet','🪖',1,.1,20,{hd:'tac'}),vikinghelm:AR('head','Horned Helm','🐂',1,.1,20,{hd:'horns'}),
+    winghelm:AR('head','Winged Helm','🪽',1,.12,22,{hd:'wing'}),greathelm:AR('head','Great Helm','🛡️',1,.14,25,{hd:'helm'}),crest:AR('head','Crested Helm','🏛️',1,.16,28,{hd:'crest'}),
+    ironhelm:AR('head','Iron Man Helmet','🤖',1,.2,40,{hd:'ironman'}),
+    tshirt:AR('chest','T-Shirt','👕',0,0,0,{bc:'#e5e7eb'}),tunic:AR('chest','Tunic','👘',0,0,0,{bc:'#65a30d'}),robe:AR('chest','Robe','🥻',0,0,0,{bc:'#7c3aed'}),
+    leather:AR('chest','Leather Armor','🦺',1,.08,15,{bc:'#92400e'}),chain:AR('chest','Chainmail','⛓️',1,.18,30,{bc:'#9ca3af'}),kevlar:AR('chest','Kevlar Vest','🦺',1,.2,30,{bc:'#1f2937'}),
+    carrier:AR('chest','Plate Carrier','🎽',1,.26,45,{bc:'#4d5d3b'}),plate:AR('chest','Plate Armor','🛡️',1,.3,55,{bc:'#cbd5e1',spd:.95}),
+    ironsuit:AR('chest','Iron Man Suit','🦾',1,.42,130,{bc:'#dc2626',fly:1,spd:1.08,hd2:'ironman'}),
+    sandals:AR('legs','Sandals','🩴',0,0,0,{bt:'#a16207'}),sneakers:AR('legs','Sneakers','👟',0,0,0,{bt:'#f8fafc'}),
+    boots:AR('legs','Leather Boots','🥾',1,.04,8,{bt:'#78350f'}),combat:AR('legs','Combat Boots','🥾',1,.07,12,{bt:'#1c1917'}),greaves:AR('legs','Greaves','🦿',1,.1,20,{bt:'#cbd5e1',spd:.97}),
+    platelegs:AR('legs','Plate Leggings','🦿',1,.16,30,{bt:'#9ca3af',spd:.95}),jetboots:AR('legs','Jet Boots','🚀',1,.05,8,{bt:'#38bdf8',spd:1.25})
   };
-  BD.WEAPONS=WEAPONS;BD.SUPPLIES=SUPPLIES;
+  const SPECIALS={
+    bandage:{k:'heal',n:'Bandage',e:'🩹',heal:45,t:4,use:.8,q:3},stim:{k:'heal',n:'Stimpack',e:'💉',heal:70,t:2.5,use:.5,q:2},
+    potion:{k:'heal',n:'Health Potion',e:'🧪',heal:90,t:3,use:.6,q:2},apple:{k:'heal',n:'Golden Apple',e:'🍎',heal:110,t:6,use:1.2,q:2},medkit:{k:'heal',n:'Medkit',e:'🧰',heal:150,t:8,use:2,q:1},
+    ammoS:{k:'ammo',n:'Ammo Box',e:'📦',amt:.5,use:.9,q:2},ammoL:{k:'ammo',n:'Ammo Crate',e:'🧱',amt:1.2,use:1.6,q:1},
+    buckler:{k:'shield',n:'Buckler',e:'🥏',arm:.1,sh:'#a16207',q:1},round:{k:'shield',n:'Round Shield',e:'🛡️',arm:.16,sh:'#b45309',q:1},kite:{k:'shield',n:'Kite Shield',e:'🛡️',arm:.2,sh:'#475569',q:1},
+    riot:{k:'shield',n:'Riot Shield',e:'🛡️',arm:.25,sh:'#1e3a8a',spd:.93,q:1},energy:{k:'shield',n:'Energy Shield',e:'🔷',arm:.28,sh:'#38bdf8',q:1},tower:{k:'shield',n:'Tower Shield',e:'🛡️',arm:.32,sh:'#64748b',spd:.88,q:1}
+  };
+  BD.WEAPONS=WEAPONS;BD.ARMOR=ARMOR;BD.SPECIALS=SPECIALS;BD.AMMO={bullet:1,arrow:1,bolt:1,sniper:1,gren:1,rocket:1};
   BD.BY = BY;
   BD.CUSTOM_ENV = CUSTOM_ENV;
 

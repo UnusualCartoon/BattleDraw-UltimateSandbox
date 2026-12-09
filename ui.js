@@ -147,21 +147,51 @@ document.querySelectorAll('.pr-b').forEach(b=>b.onclick=()=>{loadPreset(b.datase
     g.fillStyle='#64748b';g.fillText('Total team HP over time ('+h.length+'s)',34,H-4);
     grSt.innerHTML=T_ORD.slice(0,S.tc).map(tk=>{const al=S.units.filter(u=>!u.dead&&u.team===tk&&!u.parent).length;return `<div class="flex justify-between"><b style="color:${TEAMS[tk].c}">${TEAMS[tk].n}</b><span>${al} alive · ${Math.round(S.stats.dmg[tk]||0)} dmg · ${S.stats.ko[tk]||0} KOs</span></div>`;}).join('');}
   document.getElementById('graphBtn').onclick=()=>{grPop.classList.toggle('hidden');if(!grPop.classList.contains('hidden'))drawGraph();};document.getElementById('graphX').onclick=()=>grPop.classList.add('hidden');
-  const ip=document.getElementById('invPanel'),ib=document.getElementById('invBody'),tplB=document.getElementById('tplGear'),inG=document.getElementById('inGear');
+  const ip=document.getElementById('invPanel'),ib=document.getElementById('invBody'),pkP=document.getElementById('pickPanel'),pkB=document.getElementById('pickBody'),tplB=document.getElementById('tplGear'),inG=document.getElementById('inGear');
   let invT=null,invTpl=false;
-  function renderInv(){const WP=BD.WEAPONS,SP=BD.SUPPLIES,inv=invT.inv||(invT.inv={wep:null,sup:{}}),b=BY[invT.id],dn=(WP[b.wp]||{}).n||'none';
-    ib.innerHTML=`<div class="flex justify-between items-center font-extrabold text-sm"><span>🎒 ${invTpl?'Spawn gear — ':''}${b.n}</span><button id="invX" class="px-2">✕</button></div>
-    <div class="font-bold text-slate-500">Main weapon</div><div class="grid grid-cols-3 gap-1"><button data-w="" class="py-1.5 rounded-lg font-bold ${!inv.wep?'bg-slate-900 text-white':'bg-slate-100'}">Default<br><span class="font-normal">${dn}</span></button>${Object.keys(WP).map(k=>`<button data-w="${k}" class="py-1.5 rounded-lg font-bold ${inv.wep===k?'bg-slate-900 text-white':'bg-slate-100'}">${WP[k].e} ${WP[k].n}</button>`).join('')}</div>
-    <div class="font-bold text-slate-500 pt-1">Healing supplies <span class="font-normal">(used when hurt — heals over time, not instantly)</span></div>
-    ${Object.keys(SP).map(k=>`<div class="flex items-center justify-between bg-slate-50 rounded-lg px-2 py-1"><span>${SP[k].e} <b>${SP[k].n}</b> <span class="text-slate-500">+${SP[k].heal} HP / ${SP[k].t}s</span></span><span class="flex items-center gap-2"><button data-s="${k}" data-d="-1" class="w-7 h-7 rounded-full bg-slate-200 font-black">−</button><b class="w-4 text-center">${inv.sup[k]||0}</b><button data-s="${k}" data-d="1" class="w-7 h-7 rounded-full bg-slate-900 text-white font-black">+</button></span></div>`).join('')}
+  const EMPTY=()=>({head:null,chest:null,legs:null,w:[null,null,null],sp:[null,null,null,null]});
+  const normInv=t=>{const i=t.inv||(t.inv=EMPTY());i.w=i.w||[null,null,null];i.sp=i.sp||[null,null,null,null];return i;};
+  const isEmpty=i=>!i.head&&!i.chest&&!i.legs&&!i.w.some(Boolean)&&!i.sp.some(Boolean);
+  const SLOT_T={head:'Headwear',chest:'Chest',legs:'Legs / Feet',w:'Weapon',sp:'Special Item'};
+  function itemsFor(kind){const out=[];
+    if(kind==='w')for(const k in BD.WEAPONS){if(k==='none')continue;const d=BD.WEAPONS[k];out.push({id:k,n:d.n,e:d.e,sec:d.g});}
+    else if(kind==='sp')for(const k in BD.SPECIALS){const d=BD.SPECIALS[k];out.push({id:k,n:d.n,e:d.e,sec:d.k==='heal'?'Healing':d.k==='ammo'?'Ammo':'Shields'});}
+    else{const prot=[];for(const k in BD.ARMOR){const d=BD.ARMOR[k];if(d.slot===kind)out.push({id:k,n:d.n,e:d.e,sec:d.prot?'Armor':'Non-Protective'});}out.sort((x,y)=>(x.sec==='Armor')-(y.sec==='Armor'));}
+    return out;}
+  function curOf(inv,kind,i){return kind==='w'?inv.w[i]:kind==='sp'?inv.sp[i]:inv[kind];}
+  function defOf(kind,id){return kind==='w'?BD.WEAPONS[id]:kind==='sp'?BD.SPECIALS[id]:BD.ARMOR[id];}
+  function syncInv(){const inv=invT.inv;if(invTpl)S.tplInv=isEmpty(inv)?null:JSON.parse(JSON.stringify(inv));else BD.engine.applyInv(invT);renderInv();}
+  function tile(kind,i,label){const inv=normInv(invT),c=curOf(inv,kind,i),id=kind==='sp'?(c&&c.id):c,d=id?defOf(kind,id):null,b=BY[invT.id];
+    const def=(kind==='w'&&i===0&&!id)?(BD.WEAPONS[b.wp]||{n:'Default',e:'⭐'}):null,dd=d||def;
+    return `<div class="flex items-center gap-1.5"><button data-k="${kind}" data-i="${i}" class="relative w-14 h-14 shrink-0 rounded-xl border-2 ${id?'border-slate-900 bg-white':'border-slate-300 bg-slate-50'} flex flex-col items-center justify-center text-xl leading-none">${dd?dd.e:''}<span class="text-[8px] font-bold leading-tight mt-0.5 text-center px-0.5">${dd?dd.n:''}</span>${kind==='sp'&&c?`<b class="absolute -top-1 -right-1 bg-slate-900 text-white rounded-full min-w-[18px] h-[18px] text-[10px] flex items-center justify-center">${c.n}</b>`:''}</button><span class="font-bold text-slate-600 leading-tight">${label}</span></div>`;}
+  function renderInv(){const inv=normInv(invT),b=BY[invT.id],g=BD.engine.gearInfo(invT.id,inv);
+    ib.innerHTML=`<div class="flex justify-between items-center font-extrabold text-base border-b border-slate-300 pb-1"><span>${b.n}${invTpl?' <span class="text-xs font-bold text-slate-500">(spawn gear)</span>':''}</span><button id="invX" class="px-2 text-slate-500">✕</button></div>
+    <div class="flex gap-2"><canvas id="invPrev" width="120" height="170" class="w-[34%] max-w-[130px] self-start bg-slate-50 border border-slate-200 rounded-xl"></canvas>
+    <div class="flex-1 grid grid-cols-2 gap-x-1 gap-y-2 content-start"><div class="space-y-2">${tile('head',0,'Head')}${tile('chest',0,'Chest')}${tile('legs',0,'Legs / Feet')}</div><div class="space-y-2">${tile('w',0,'Weapon #1')}${tile('w',1,'Weapon #2')}${tile('w',2,'Weapon #3')}</div></div></div>
+    <div class="text-[10px] font-bold text-slate-500">Armor ${Math.round(g.arm*100)}% • +${g.hp} HP${g.fly?' • Flight':''} — Special items (ammo, heals, shields):</div>
+    <div class="grid grid-cols-4 gap-1">${[0,1,2,3].map(i=>tile('sp',i,'').replace('<span class="font-bold text-slate-600 leading-tight"></span>','')).join('')}</div>
     <div class="flex gap-2 pt-1"><button id="invReset" class="flex-1 py-2 rounded-full bg-slate-100 font-bold">Reset</button><button id="invDone" class="flex-1 py-2 rounded-full bg-emerald-500 text-white font-bold">Done</button></div>`;
-    const sync=()=>{if(invTpl)S.tplInv=(inv.wep||Object.values(inv.sup).some(v=>v>0))?JSON.parse(JSON.stringify(inv)):null;else BD.engine.applyInv(invT);renderInv();};
-    ib.querySelectorAll('[data-w]').forEach(x=>x.onclick=()=>{inv.wep=x.dataset.w||null;sync();});
-    ib.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{const k=x.dataset.s;inv.sup[k]=Math.max(0,Math.min(9,(inv.sup[k]||0)+(+x.dataset.d)));sync();});
-    document.getElementById('invReset').onclick=()=>{inv.wep=null;inv.sup={};sync();};
-    document.getElementById('invDone').onclick=document.getElementById('invX').onclick=()=>ip.classList.add('hidden');}
+    ib.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>openPick(x.dataset.k,+x.dataset.i));
+    document.getElementById('invReset').onclick=()=>{invT.inv=EMPTY();syncInv();};
+    document.getElementById('invDone').onclick=document.getElementById('invX').onclick=()=>ip.classList.add('hidden');
+    const pc=document.getElementById('invPrev'),pg=pc.getContext('2d'),vis=['hd','bc','bt','sh'].filter(k=>g[k]).map(k=>k+'='+g[k]).join(';'),w1=inv.w[0]&&BD.WEAPONS[inv.w[0]]?inv.w[0]:null;
+    try{BD.assets.dst(pg,BD.assets.getStamp(invT.id,invT.team||S.team,'diamond','sword',false,false,w1,vis),0,8,120,150);}catch(e){}}
+  function openPick(kind,i){const inv=normInv(invT),defs=itemsFor(kind);let q='';
+    pkB.innerHTML=`<div class="flex justify-between items-center font-extrabold text-sm border-b border-slate-300 pb-1"><span>${SLOT_T[kind]}${kind==='w'?' #'+(i+1):''}</span><button id="pkX" class="px-2 text-slate-500">✕</button></div>
+    <input id="pkQ" placeholder="Search" class="my-2 w-full rounded-full border border-slate-300 px-3 py-1.5 text-center outline-none">
+    <div id="pkQty"></div><div id="pkList" class="flex-1 overflow-y-auto"></div>`;
+    const qty=()=>{const c=inv.sp[i],el=document.getElementById('pkQty');if(kind!=='sp'||!c){el.innerHTML='';return;}el.innerHTML=`<div class="flex items-center justify-center gap-3 mb-2 font-bold">Qty <button id="qM" class="w-7 h-7 rounded-full bg-slate-200 font-black">−</button><b>${c.n}</b><button id="qP" class="w-7 h-7 rounded-full bg-slate-900 text-white font-black">+</button></div>`;
+      document.getElementById('qM').onclick=()=>{c.n=Math.max(0,c.n-1);syncInv();qty();};document.getElementById('qP').onclick=()=>{c.n=Math.min(9,c.n+1);syncInv();qty();};};
+    const list=()=>{const secs={};for(const d of defs)if(!q||d.n.toLowerCase().includes(q))(secs[d.sec]=secs[d.sec]||[]).push(d);const cur=curOf(inv,kind,i),cid=kind==='sp'?(cur&&cur.id):cur;
+      const T=(id,e,n)=>`<button data-id="${id}" class="aspect-square rounded-xl border-2 ${cid===id||(!cid&&!id)?'border-slate-900 bg-slate-100':'border-slate-300'} flex flex-col items-center justify-center text-2xl leading-none">${e}<span class="text-[8px] font-bold mt-1 leading-tight text-center px-0.5">${n}</span></button>`;
+      let h=`<div class="grid grid-cols-4 gap-1.5 mb-2">${T('','✖️',kind==='w'&&i===0?'Default':'None')}</div>`;
+      for(const k in secs)h+=`<div class="flex items-center gap-2 my-2 text-[11px] font-bold text-slate-500"><span class="flex-1 h-px bg-slate-300"></span>${k}<span class="flex-1 h-px bg-slate-300"></span></div><div class="grid grid-cols-4 gap-1.5">${secs[k].map(d=>T(d.id,d.e,d.n)).join('')}</div>`;
+      const L=document.getElementById('pkList');L.innerHTML=h;
+      L.querySelectorAll('[data-id]').forEach(x=>x.onclick=()=>{const id=x.dataset.id||null;if(kind==='w')inv.w[i]=id;else if(kind==='sp')inv.sp[i]=id?{id,n:BD.SPECIALS[id].q||1}:null;else inv[kind]=id;syncInv();if(kind==='sp'&&id){qty();list();}else pkP.classList.add('hidden');});};
+    document.getElementById('pkQ').oninput=e=>{q=e.target.value.trim().toLowerCase();list();};document.getElementById('pkX').onclick=()=>pkP.classList.add('hidden');
+    qty();list();pkP.classList.remove('hidden');}
   function openInv(t,tpl){invT=t;invTpl=tpl;renderInv();ip.classList.remove('hidden');}
-  tplB.onclick=()=>{if(!BY[S.sel])return;openInv({id:S.sel,inv:S.tplInv?JSON.parse(JSON.stringify(S.tplInv)):{wep:null,sup:{}}},true);};
+  tplB.onclick=()=>{if(!BY[S.sel])return;openInv({id:S.sel,team:S.team,inv:S.tplInv?JSON.parse(JSON.stringify(S.tplInv)):EMPTY()},true);};
   inG.onclick=()=>{if(S.inspected&&!S.inspected.dead)openInv(S.inspected,false);};
   function refreshGearBtns(){const it=BY[S.sel];tplB.classList.toggle('hidden',!(it&&BD.engine.canGear(it)&&S.tool!=='inspect'));tplB.textContent=S.tplInv?'🎒 Spawn Gear ●':'🎒 Spawn Gear';inG.classList.toggle('hidden',!(S.inspected&&!S.inspected.dead&&BD.engine.canGear(BY[S.inspected.id])));}
   function resize() {
